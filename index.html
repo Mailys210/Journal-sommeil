@@ -144,7 +144,7 @@ nav button.on{color:var(--sage-d)}
 .sheet.on{transform:none;visibility:visible;transition:transform .25s ease}
 .hero .btn{color:var(--ink);border-color:transparent}
 .hb+.hb{margin-top:14px}
-.sh-h{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.sh-h{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;border-bottom:1px solid var(--line)}
 .sh-h h2{margin:0;flex:1;font-size:18px}
 .sh-b{overflow-y:auto;padding:6px 16px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .tcard{background:var(--card2);border-radius:16px;padding:12px;margin-bottom:10px}
@@ -170,14 +170,53 @@ nav button.on{color:var(--sage-d)}
 .empty-s{color:var(--mute);font-size:15px;padding:8px 0}
 .lg{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
 pre.exp{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--card2);border-radius:14px;padding:12px;max-height:280px;overflow:auto}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sl{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes sr{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.enter{animation:vin .22s ease-out}.sl{animation:sl .2s ease-out}.sr{animation:sr .2s ease-out}
+.btn,.chip,.tile,.card[data-a],.tl li,.act,.step,.dchip,.mini{transition:transform .12s ease,background-color .15s ease,border-color .15s ease}
+.btn:active,.chip:active,.tile[data-a]:active,.card[data-a]:active,.tl li:active,.step:active,.dchip:active,.mini:active{transform:scale(.97)}
+.btn:disabled{opacity:.35}
+nav button .ic{display:grid;place-items:center;width:58px;height:30px;border-radius:999px;transition:background-color .2s ease}
+nav button.on .ic{background:var(--sage-l)}
+nav button.on span:last-child{font-weight:700}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;flex:none}
+.sheet .sh-h{touch-action:none}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);scrollbar-width:none;flex:none}
+.steps::-webkit-scrollbar{display:none}
+.step{flex:none;min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:0 13px;font-size:14px;font-weight:600;color:var(--mute)}
+.step.done{color:var(--ink)}
+.step.done::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sage);margin-right:6px;vertical-align:1px}
+.step.on{background:var(--sage);border-color:var(--sage);color:var(--on)}
+.step.on::before{background:var(--on)}
+.stepnav{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));background:var(--card);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:4px 0 calc(-24px - env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.calcl{font-size:13px;color:var(--mute);padding:10px 0 2px;line-height:1.6}
+.calcl b{color:var(--ink);font-weight:650}
+.sh-st{font-size:13px;color:var(--mute);margin:12px 0 4px}
+.mini-bar{position:fixed;top:0;left:0;right:0;z-index:15;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;transform:translateY(-110%);transition:transform .22s ease}
+.mini-bar.on{transform:none}
+.mini-bar>div{flex:1;font-size:13px;color:var(--mute);line-height:1.2;max-width:612px}
+.mini-bar b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.mini-bar .btn{flex:none}
+.sticky{position:sticky;top:0;z-index:12;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin:calc(-14px - env(safe-area-inset-top)) -14px 10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
+.sticky2{position:sticky;top:0;z-index:12;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin:0 -14px 10px;padding:8px 14px}
+.dstrip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0 2px}
+.dstrip::-webkit-scrollbar{display:none}
+.dchip{flex:none;width:46px;min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--mute);line-height:1.15;padding:0}
+.dchip b{font-size:17px;color:var(--ink)}
+.dchip.on{background:var(--sage);border-color:var(--sage)}
+.dchip.on,.dchip.on b{color:var(--on)}
+.dchip i{width:5px;height:5px;border-radius:50%;background:transparent;margin-top:3px}
+.dchip.has i{background:var(--sleep)}.dchip.on i{background:var(--on)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <main id="view"><h1>Journal de sommeil</h1><p class="sub">Chargement…</p></main>
 <nav><div id="nav"></div></nav>
 <div class="shbg" id="shbg"></div>
-<section class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sh-h"><h2 id="shT"></h2><button class="btn sm danger" data-a="del" id="shDel">Supprimer</button><button class="btn sm pri" data-a="close">OK</button></div><div class="sh-b" id="shB"></div></section>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab" id="grab"></div><div class="sh-h"><h2 id="shT"></h2><button class="btn sm danger" data-a="del" id="shDel">Supprimer</button><button class="btn sm pri" data-a="close">OK</button></div><div id="shS"></div><div class="sh-b" id="shB"></div></section>
+<div class="mini-bar" id="mini"></div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -453,7 +492,7 @@ function guessKind(t){
 function curEp(){
  let best=null;
  for(const e of sleeps()){if(!isOpen(e))continue;if(!best||st(e)>st(best))best=e}
- if(best&&sleeps().some(x=>x!==best&&x.wakeAt!=null&&st(x)>st(best)))return null;
+ if(best&&sleeps().some(x=>x!==best&&x.wakeAt!=null&&st(x)>st(best)&&st(x)<=Date.now()))return null;
  return best;
 }
 function lastWake(){const n=Date.now();let w=null;for(const e of sleeps())if(e.wakeAt!=null&&e.wakeAt<=n&&(w==null||e.wakeAt>w))w=e.wakeAt;return w}
@@ -573,15 +612,16 @@ function secSummary(e,sec){
 }
 
 /* ============ Feuille d'édition ============ */
+const STEP={fatigue:'Fatigue',prep:'Préparation',endo:'Endormissement',transfer:'Transferts',wake:'Réveil',notes:'Notes'};
 function openSheet(id,focus){
- ed={id};openSec=new Set(focus?[focus]:[]);
- const e=byId(id);
- if(e&&e.type==='sleep'&&!focus)for(const sec of F.sleep)if(secSummary(e,sec))openSec.add(sec.id);
+ const e=byId(id);openSec=new Set();
+ ed={id,sec:focus||(e&&e.type==='sleep'?(e.wakeAt!=null?'wake':'endo'):null)};
+ const sh=$('#sheet');sh.style.transform='';
  renderSheet(true);
- $('#shbg').classList.add('on');$('#sheet').classList.add('on');
- setTimeout(()=>{const el=document.querySelector(`#shB details[data-s="${focus}"]`);if(el)el.scrollIntoView({block:'start'})},260);
+ $('#shbg').classList.add('on');sh.classList.add('on');
 }
-function closeSheet(){ed=null;$('#shbg').classList.remove('on');$('#sheet').classList.remove('on');render()}
+function goStep(id,dir){if(!ed||ed.sec===id)return;ed.sec=id;renderSheet(true);const b=$('#shB');b.classList.remove('sl','sr');void b.offsetWidth;b.classList.add(dir>0?'sl':'sr');const on=$('#shS .step.on');if(on)on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
+function closeSheet(){ed=null;$('#shbg').classList.remove('on');const sh=$('#sheet');sh.style.transform='';sh.classList.remove('on');render()}
 function renderSheet(reset){
  if(!ed)return;const e=byId(ed.id);if(!e){closeSheet();return}
  const b=$('#shB'),sc=reset?0:b.scrollTop;
@@ -590,14 +630,17 @@ function renderSheet(reset){
   $('#shT').textContent=lab('sleepKind',e.kind)+' · '+dayLabel(dkey(st(e)));
   const c=epCalc(e);
   const cs=[['Durée du sommeil',c.dur!=null?fmtD(c.dur):(c.live!=null?fmtD(c.live)+' (en cours)':null)],[isNight(e)&&e.kind==='rendo'?'Éveil avant':'Temps d’éveil avant',c.ww!=null?fmtD(c.ww):null],['Éveil avant accompagnement',c.wwA!=null?fmtD(c.wwA):null],['Fatigue → accompagnement',c.tiredToAcc!=null?fmtD(c.tiredToAcc):null],['Durée d’endormissement',c.endo!=null?fmtD(c.endo):null],['Endormie → 1er transfert',c.toTr!=null?fmtD(c.toTr):null],['Sommeil après transfert',c.afterTr!=null?fmtD(c.afterTr):null]].filter(x=>x[1]);
-  if(cs.length)h+=`<div class="calc" style="margin-top:10px">${cs.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')}</div>`;
+  const secs=F.sleep;if(!STEP[ed.sec])ed.sec='endo';
+  const i=secs.findIndex(x=>x.id===ed.sec),sec=secs[i],prev=secs[i-1],next=secs[i+1];
+  $('#shS').innerHTML=`<div class="steps">${secs.map(x=>`<button class="step${x.id===ed.sec?' on':''}${secSummary(e,x)?' done':''}" data-a="sec" data-v="${x.id}">${STEP[x.id]}</button>`).join('')}</div>`;
+  if(cs.length)h+=`<div class="calcl">${cs.map(([k,v])=>`${k} <b>${v}</b>`).join(' · ')}</div>`;
   if(!e.kind)h+=`<p class="warn">Choisissez le type de sommeil.</p>`;
-  for(const sec of F.sleep){
-   const fs=sec.f.filter(f=>!(f.night&&!isNight(e))&&!(f.day&&isNight(e))&&!(f.legacy&&e[f.k]==null));
-   const title=sec.id==='wake'&&isNight(e)&&e.kind!=='sieste'?'Réveil (nocturne ou du matin)':sec.s;
-   h+=`<details data-s="${sec.id}"${openSec.has(sec.id)?' open':''}><summary>${title}<span class="sv">${esc(secSummary(e,sec))}</span></summary>${sec.id==='fatigue'?tiredNote(e):''}${fs.map(f=>fieldHTML('ev',e.id,e,f)).join('')}</details>`;
-  }
+  const fs=sec.f.filter(f=>!(f.night&&!isNight(e))&&!(f.day&&isNight(e))&&!(f.legacy&&e[f.k]==null));
+  h+=`<div class="sh-st">${sec.id==='wake'&&isNight(e)?'Réveil (nocturne ou du matin)':sec.s}${secSummary(e,sec)?' · '+esc(secSummary(e,sec)):''}</div>`;
+  h+=(sec.id==='fatigue'?tiredNote(e):'')+fs.map(f=>fieldHTML('ev',e.id,e,f)).join('');
+  h+=`<div class="g2 stepnav">${prev?`<button class="btn" data-a="sec" data-v="${prev.id}">‹ ${STEP[prev.id]}</button>`:'<span></span>'}${next?`<button class="btn pri" data-a="sec" data-v="${next.id}">${STEP[next.id]} ›</button>`:`<button class="btn pri" data-a="close">Terminer</button>`}</div>`;
  }else{
+  $('#shS').innerHTML='';
   const def=F[e.type][0];
   $('#shT').textContent=def.s+' · '+dayLabel(dkey(e.t));
   const fs=def.f.map(f=>{if(f.k==='side'&&e.type==='feed'){const lf=feeds().filter(x=>x.id!==e.id&&x.t<=e.t&&x.side).sort((a,b)=>b.t-a.t)[0];return Object.assign({},f,{sugg:lf&&lf.side!=='2'?(lf.side==='G'?'D':'G'):null,l:'Sein'+(lf?` (précédente : ${lab('side',lf.side)} à ${fmtT(lf.t)})`:'')})}return f});
@@ -744,8 +787,10 @@ function dataDays(){const set=new Set();for(const e of S.events)set.add(evKey(e)
 function vHist(){
  if(histSel){
   const J=histSel,ds=dayStats(J);
-  return `<div class="top"><div><button class="btn sm" data-a="hback">‹ Retour</button><h1 style="margin-top:10px">${dayLong(J)}</h1><div class="sub">journée et nuit suivante</div></div></div>
-  <div class="row" style="margin-bottom:12px"><button class="btn sm" data-a="hgo" data-d="-1">‹ Veille</button><button class="btn sm" data-a="hgo" data-d="1">Lendemain ›</button></div>
+  const T=today(),has=new Set(dataDays()),strip=[];for(let k=addDays(T,-34);k<=T;k=addDays(k,1))strip.push(k);if(J<strip[0])strip.unshift(J);
+  return `<div class="sticky"><div class="row" style="justify-content:space-between"><button class="btn sm" data-a="hback">‹ Historique</button><div class="row"><button class="btn sm" data-a="hgo" data-d="-1" aria-label="Jour précédent">‹ Veille</button><button class="btn sm" data-a="hgo" data-d="1" aria-label="Jour suivant"${J>=T?' disabled':''}>Lendemain ›</button></div></div>
+  <div class="dstrip" id="dstrip">${strip.map(k=>{const d=kdate(k);return `<button class="dchip${k===J?' on':''}${has.has(k)?' has':''}" data-a="hsel" data-j="${k}">${d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}<b>${d.getDate()}</b><i></i></button>`}).join('')}</div></div>
+  <h1>${dayLong(J)}</h1><div class="sub" style="margin:0 2px 12px">Journée et nuit suivante · glissez pour changer de jour</div>
   <div class="card">${frise(J)}${legend}</div><div class="card"><h2>Résumé</h2>${dayKV(ds)}</div>
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Chronologie</h2><button class="btn sm" data-a="add" data-j="${J}">+ Ajouter</button></div>${chrono(J)}</div>${ctxCard(J,true)}`;
  }
@@ -796,7 +841,7 @@ function bucket(items,edges,labels,key,val){ // items -> [label,avg,n]
 }
 function vStats(){
  const keys=rangeKeys(),ps=periodStats(keys),ds=ps.ds;
- const seg=`<div class="scroll" style="margin-bottom:12px"><div class="seg">${[[1,'Jour'],[7,'7 jours'],[14,'14 jours'],[30,'30 jours'],['custom','Période']].map(([m,l])=>`<button class="chip${P.mode===m?' on':''}" data-a="pmode" data-v="${m}">${l}</button>`).join('')}</div></div>${P.mode==='custom'?`<div class="g2"><label class="sub">Du<input type="date" data-c="pfrom" value="${P.from}"></label><label class="sub">Au<input type="date" data-c="pto" value="${P.to}"></label></div>`:''}`;
+ const seg=`<div class="sticky2"><div class="scroll"><div class="seg">${[[1,'Jour'],[7,'7 jours'],[14,'14 jours'],[30,'30 jours'],['custom','Période']].map(([m,l])=>`<button class="chip${P.mode===m?' on':''}" data-a="pmode" data-v="${m}">${l}</button>`).join('')}</div></div></div>${P.mode==='custom'?`<div class="g2"><label class="sub">Du<input type="date" data-c="pfrom" value="${P.from}"></label><label class="sub">Au<input type="date" data-c="pto" value="${P.to}"></label></div>`:''}`;
  const head=`<div class="top"><div><h1>Statistiques</h1><div class="sub">${keys.length>1?'du '+dayLabel(keys[0])+' au '+dayLabel(keys.at(-1)):dayLong(keys[0])}</div></div><button class="btn sm pri" data-a="copygpt">Copier le bilan</button></div>`;
  if(P.mode===1){const d=dayStats(keys[0]);return head+seg+`<div class="card">${frise(keys[0])}${legend}</div><div class="card"><h2>Résumé du jour</h2>${dayKV(d)}</div>`}
  if(!ps.nDays)return head+seg+`<div class="card"><p class="empty-s">Aucune journée complète sur cette période. Les statistiques apparaîtront après quelques jours de saisie.</p></div>`;
@@ -870,7 +915,7 @@ function vSet(){
  </div>
  <div class="card"><h2>Affichage</h2>${fieldHTML('set','',s,{k:'theme',t:'one',o:'theme',l:'Thème (le mode sombre suit l’iPhone en automatique)'})}</div>
  <div class="card"><h2>Données</h2><p class="sub">${S.events.length} événements enregistrés. Stockage ${storageOK?'actif':'indisponible'} sur cet appareil.</p><button class="btn danger wide" data-a="wipe">Effacer toutes les données</button></div>
- <p class="note" style="text-align:center">Journal de sommeil · version 4 · format de données ${SCHEMA}</p>`;
+ <p class="note" style="text-align:center">Journal de sommeil · version 5 · format de données ${SCHEMA}</p>`;
 }
 O.theme=[['auto','Automatique'],['light','Clair'],['dark','Sombre']];
 
@@ -975,11 +1020,27 @@ function ask(msg,yes,cb){dlgCb=cb;showDialog(`<p>${esc(msg)}</p><div class="g2" 
 
 /* ============ Rendu ============ */
 function applyTheme(){const t=S.settings.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
+let scrollMem={},histY=0;
+function anim(c){const v=$('#view');v.classList.remove('enter','sl','sr');void v.offsetWidth;v.classList.add(c)}
+function goTab(t){
+ if(t===tab){if(t==='hist'&&histSel){histSel=null;render();anim('enter');scrollTo(0,histY);return}scrollTo({top:0,behavior:'smooth'});return}
+ scrollMem[tab]=scrollY;tab=t;if(t!=='hist')histSel=null;render();anim('enter');scrollTo(0,scrollMem[t]||0);
+}
+let heroObs=null;
+function miniBar(){
+ const m=$('#mini');if(heroObs){heroObs.disconnect();heroObs=null}
+ const hero=document.querySelector('#view .hero');if(tab!=='today'||!hero||!('IntersectionObserver' in window)){m.classList.remove('on');return}
+ const s=curState(),sug=suggestion(),L={feed:'Tétée',tired:'Fatigue',accomp:'Endormissement',asleep:'Endormie',transfer:'Transfert',wake:'Réveil'};
+ m.innerHTML=`<div>${({awake:'Éveillée depuis',sleep:'Dort depuis',endo:'Endormissement',calm:'Transition calme',tired:'Fatigue depuis'})[s.k]}<b>${s.since!=null?fmtD(Date.now()-s.since):'—'}</b></div><button class="btn sm" data-a="q" data-q="feed">Tétée</button>${sug?`<button class="btn sm pri" data-a="q" data-q="${sug}">${L[sug]}</button>`:''}`;
+ heroObs=new IntersectionObserver(([en])=>m.classList.toggle('on',!en.isIntersecting),{threshold:0});heroObs.observe(hero);
+}
 function render(){
  applyTheme();
- $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}">${ic(k)}<span>${l}</span></button>`).join('');
+ $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}"${tab===k?' aria-current="page"':''}><span class="ic">${ic(k)}</span><span>${l}</span></button>`).join('');
  const v={today:vToday,hist:vHist,stats:vStats,proto:vProto,set:vSet}[tab];
  try{$('#view').innerHTML=v()}catch(err){console.error(err);$('#view').innerHTML=`<h1>Oups</h1><p class="warn">Erreur d’affichage : ${esc(err.message)}</p><p class="sub">Vos données sont intactes. Exportez une sauvegarde depuis Paramètres si le problème persiste.</p>`}
+ miniBar();
+ const ds=$('#dstrip .dchip.on');if(ds){const st=ds.parentElement;st.scrollLeft=ds.offsetLeft-st.clientWidth/2+ds.clientWidth/2}
 }
 function changed(o){if(o==='ev'&&ed){const e=byId(ed.id);if(e){e.upd=Date.now();if(syncTrWake(e)){openSec.add('wake');toast('Transfert raté : sommeil terminé à '+fmtT(e.wakeAt))}}}save();if(ed)renderSheet();const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view')&&/TEXTAREA|INPUT/.test(a.tagName)))render()}
 function getObj(o,id){
@@ -994,10 +1055,11 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-a]');if(!b||!b.dataset.a)return;
  const d=b.dataset,a=d.a,obj=d.o?getObj(d.o,d.id):null;
  switch(a){
-  case 'tab':tab=d.v;histSel=null;render();scrollTo(0,0);return;
+  case 'tab':goTab(d.v);return;
   case 'q':quick(d.q);return;
   case 'edit':openSheet(d.id);return;
   case 'close':closeSheet();return;
+  case 'sec':{const ids=F.sleep.map(x=>x.id);goStep(d.v,ids.indexOf(d.v)-ids.indexOf(ed.sec));return}
   case 'del':{const e=byId(ed.id);ask('Supprimer cet événement ?','Supprimer',()=>{S.events=S.events.filter(x=>x!==e);lastDeleted=e;save();closeSheet();toast('Événement supprimé',true)});return}
   case 'undo':if(lastDeleted){S.events.push(lastDeleted);lastDeleted=null;save();render();toast('Restauré')}return;
   case 'dlgno':closeDialog();dlgCb=null;return;
@@ -1017,7 +1079,7 @@ document.addEventListener('click',ev=>{
   case 'tadj':{const base=getPath(obj,d.k)??(d.o==='ev'?guessTime(obj,d.k):nowMin());setTime(d.o,obj,d.k,base+Number(d.d)*MIN);changed(d.o);return}
   case 'tflag':{const f=d.k+d.f,on=!getPath(obj,f);setPath(obj,f,on||null);if(d.f==='Unk'&&on)setPath(obj,d.k,null);changed(d.o);return}
   case 'tclr':setTime(d.o,obj,d.k,null);setPath(obj,d.k+'Est',null);changed(d.o);return;
-  case 'tradd':{const e=byId(d.id);(e.transfers=e.transfers||[]).push({t:nowMin()});openSec.add('transfer');changed('ev');return}
+  case 'tradd':{const e=byId(d.id);(e.transfers=e.transfers||[]).push({t:nowMin()});changed('ev');return}
   case 'trdel':{const e=byId(d.id);e.transfers.splice(Number(d.i),1);if(!e.transfers.length)delete e.transfers;changed('ev');return}
   case 'obsadd':{const e=byId(d.id),w=wwMap()[e.id]||{},prev=w.prev?byId(w.prev):null,end=e.accompAt??e.calmAt??e.asleepAt??st(e);const os=tiredObs(e);let t=(os.length?os[0].t:end)-10*MIN;const lo=prev&&prev.wakeAt!=null?prev.wakeAt:end-4*H;if(t<lo)t=Math.min(lo+MIN,end);newEv('tired',{t:Math.floor(t/MIN)*MIN});openSec.add('fatigue');renderSheet();render();toast('Observation ajoutée : ajustez l’heure et les signes');return}
   case 'obsdel':{const o=byId(d.id);S.events=S.events.filter(x=>x!==o);lastDeleted=o;save();renderSheet();render();toast('Observation retirée',true);return}
@@ -1027,9 +1089,9 @@ document.addEventListener('click',ev=>{
   case 'addk':{closeDialog();const J=d.j,isT=J===today();const base=kdate(J).getTime();const hh={feed:12,sieste:13,coucher:20,rendo:26,micro:26}[d.k];const anchor=isT&&d.k!=='coucher'&&d.k!=='rendo'?nowMin():base+hh*H;let e;
    if(d.k==='feed')e=newEv('feed',{t:anchor,kind:'normale'});else if(d.k==='micro')e=newEv('micro',{t:anchor,kind:'micro'});else e=newEv('sleep',{kind:d.k,anchor,outcome:'ok'});
    render();openSheet(e.id,e.type==='sleep'?'endo':null);if(e.type==='sleep')toast('Renseignez les heures : rien n’est inventé');return}
-  case 'hsel':tab='hist';histSel=d.j;render();scrollTo(0,0);return;
-  case 'hback':histSel=null;render();return;
-  case 'hgo':histSel=addDays(histSel,Number(d.d));render();return;
+  case 'hsel':{if(tab==='hist'&&!histSel)histY=scrollY;const dir=histSel?(d.j>histSel?1:-1):0;tab='hist';histSel=d.j;render();anim(dir>0?'sl':dir<0?'sr':'enter');if(!dir)scrollTo(0,0);return}
+  case 'hback':histSel=null;render();anim('enter');scrollTo(0,histY);return;
+  case 'hgo':{const n=addDays(histSel,Number(d.d));if(n>today())return;histSel=n;render();anim(Number(d.d)>0?'sl':'sr');return}
   case 'pmode':P.mode=d.v==='custom'?'custom':Number(d.v);if(P.mode==='custom'&&!P.from){P.to=today();P.from=addDays(P.to,-6)}render();return;
   case 'copygpt':copyText(textExport(rangeKeys()));return;
   case 'dl':{const ks=rangeKeys(),nm=`sommeil-${ks[0]}_${ks.at(-1)}`;
@@ -1064,6 +1126,20 @@ document.addEventListener('change',ev=>{
  changed(el.dataset.o);
 });
 $('#shbg').addEventListener('click',closeSheet);
+/* Gestes : glisser la feuille vers le bas pour la fermer, glisser latéralement pour changer d'étape ou de jour */
+{let y0=null,dy=0;const sh=$('#sheet');
+ const start=ev=>{if(ev.target.closest('button'))return;y0=ev.touches[0].clientY;dy=0;sh.style.transition='none'};
+ const move=ev=>{if(y0==null)return;dy=Math.max(0,ev.touches[0].clientY-y0);sh.style.transform=`translateY(${dy}px)`};
+ const end=()=>{if(y0==null)return;y0=null;sh.style.transition='';if(dy>90)closeSheet();else sh.style.transform=''};
+ for(const el of [$('#grab'),sh.querySelector('.sh-h')]){el.addEventListener('touchstart',start,{passive:true});el.addEventListener('touchmove',move,{passive:true});el.addEventListener('touchend',end)}
+}
+{let x0=null,y1=0,tgt=null;
+ document.addEventListener('touchstart',ev=>{const t=ev.target;if(t.closest('.scroll,.dstrip,.steps,textarea,input,.dlg')){x0=null;return}x0=ev.touches[0].clientX;y1=ev.touches[0].clientY;tgt=t},{passive:true});
+ document.addEventListener('touchend',ev=>{if(x0==null)return;const dx=ev.changedTouches[0].clientX-x0,dy=ev.changedTouches[0].clientY-y1;x0=null;if(Math.abs(dx)<70||Math.abs(dy)>45)return;
+  if(ed&&tgt.closest('#shB')){const e=byId(ed.id);if(!e||e.type!=='sleep')return;const ids=F.sleep.map(x=>x.id),i=ids.indexOf(ed.sec),j=i+(dx<0?1:-1);if(j>=0&&j<ids.length)goStep(ids[j],dx<0?1:-1);return}
+  if(!ed&&tab==='hist'&&histSel&&tgt.closest('#view')){const n=addDays(histSel,dx<0?1:-1);if(n>today())return;histSel=n;render();anim(dx<0?'sl':'sr')}
+ });
+}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(txtP){clearTimeout(txtT);txtP=false;save()}if(SY.dirty)syPush()}else{render();if(ed)renderSheet();syPush()}});
 setInterval(()=>{if(document.hidden)return;if(tab==='today'){const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view')&&/TEXTAREA|INPUT/.test(a.tagName)))render()}},20000);
 render();
