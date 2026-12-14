@@ -65,7 +65,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .fld{margin:0 0 16px}
 .fl{font-size:14px;color:var(--mute);margin:0 0 6px 2px}
 .trow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.tval{position:relative;flex:1;min-height:52px;border-radius:14px;background:var(--card2);display:flex;align-items:center;padding:0 14px;font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+.tval{position:relative;flex:1;min-height:52px;border-radius:14px;background:var(--card2);border:0;text-align:left;display:flex;align-items:center;padding:0 14px;font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
 .tval.empty{color:var(--mute);font-weight:500;font-size:17px}
 .tval small{font-size:13px;font-weight:500;color:var(--mute);margin-left:8px}
 .tval input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
@@ -92,7 +92,7 @@ summary .sv{font-weight:500;font-size:14px;color:var(--mute);margin-left:auto;ma
 .tl .ti{font-weight:600}
 .tl .tx{font-size:14px;color:var(--mute)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
-.d-feed{background:var(--feed)}.d-sieste{background:var(--sleep)}.d-coucher,.d-rendo{background:var(--night)}.d-micro{background:var(--tired)}
+.d-feed{background:var(--feed)}.d-sieste{background:var(--sleep)}.d-coucher,.d-rendo{background:var(--night)}.d-micro{background:var(--tired)}.d-x{background:var(--ink);opacity:.5}
 .warn{color:var(--warn);font-size:13px;font-weight:600}
 .fr{position:relative;height:30px;border-radius:9px;background:var(--card2);overflow:hidden}
 .fr i{position:absolute;top:0;bottom:0}
@@ -102,6 +102,9 @@ summary .sv{font-weight:500;font-size:14px;color:var(--mute);margin-left:auto;ma
 .fr .a{background:var(--tired);opacity:.45;top:9px;bottom:9px;border-radius:3px}
 .fr .f{background:var(--feed);width:3px;top:20px;bottom:2px;border-radius:2px}
 .fr .m{background:var(--tired);width:3px;top:2px;bottom:20px;border-radius:2px}
+.fr .x{background:var(--ink);opacity:.55;width:2px;top:2px;bottom:20px}
+.frs .fr .x{bottom:12px}
+.fr .w{background:var(--warn);width:3px;top:0;bottom:0}
 .fr .now{width:2px;background:var(--ink);opacity:.5}
 .frl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:3px;padding:0 1px}
 .frs .r{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:5px;font-size:13px;cursor:pointer}
@@ -147,6 +150,14 @@ nav button.on{color:var(--sage-d)}
 .tcard{background:var(--card2);border-radius:16px;padding:12px;margin-bottom:10px}
 .tcard .fld{margin-bottom:10px}
 .tcard .tval,.tcard .mini{background:var(--card)}
+.tp-big{font-size:40px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:2px 0 10px}
+.tp-g{display:grid;gap:6px;margin-bottom:12px}
+.tp-g button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;padding:0}
+.tp-g button.on{background:var(--sage);border-color:var(--sage);color:var(--on)}
+.tp-g.h{grid-template-columns:repeat(6,minmax(0,1fr))}.tp-g.m{grid-template-columns:repeat(6,minmax(0,1fr))}.tp-g.d{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tp-g.d button{font-size:14px}
+.dlg>div{max-height:calc(100dvh - 40px);overflow-y:auto}
+.trfail{color:var(--warn);font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;font-size:14px;z-index:50;opacity:0;pointer-events:none;transition:.2s;display:flex;gap:12px;align-items:center;max-width:92vw}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:none;color:var(--bg);font-weight:700;text-decoration:underline;min-height:32px}
@@ -224,9 +235,10 @@ const labs=(k,a)=>(a||[]).map(v=>lab(k,v)).join(', ');
 /* ============ Formulaires (ajouter un champ ici suffit à l'afficher et l'exporter) ============ */
 const F={
  feed:[{id:'main',s:'Tétée',f:[{k:'t',t:'time',l:'Heure'},{k:'side',t:'one',o:'side',l:'Sein'},{k:'kind',t:'one',o:'feedKind',l:'Type'},{k:'ctx',t:'one',o:'feedCtx',l:'Contexte'},{k:'notes',t:'text',l:'Observations'}]}],
+ tired:[{id:'main',s:'Signes de fatigue',f:[{k:'t',t:'time',l:'Heure des signes'},{k:'signs',t:'many',o:'signs',l:'Signes observés'},{k:'notes',t:'text',l:'Observations'}]}],
  micro:[{id:'main',s:'Agitation nocturne',f:[{k:'t',t:'time',l:'Heure'},{k:'kind',t:'one',o:'micro',l:'Nature'},{k:'inter',t:'one',o:'yn',n:1,l:'Intervention nécessaire'},{k:'endAt',t:'time',l:'Calme revenu à (facultatif)'},{k:'notes',t:'text',l:'Observations'}]}],
  sleep:[
-  {id:'fatigue',s:'Type et fatigue',f:[{k:'kind',t:'one',o:'sleepKind',l:'Type de sommeil',req:1},{k:'tiredAt',t:'time',l:'Premiers signes de fatigue',est:1},{k:'signs',t:'many',o:'signs',l:'Signes observés'}]},
+  {id:'fatigue',s:'Type et fatigue',f:[{k:'kind',t:'one',o:'sleepKind',l:'Type de sommeil',req:1},{k:'tiredAt',t:'time',l:'Premiers signes de fatigue (ancienne saisie)',est:1,legacy:1},{k:'signs',t:'many',o:'signs',l:'Signes observés (ancienne saisie)',legacy:1},{k:'suite',t:'one',o:'yn',n:1,l:'Reprise après un transfert raté (ne compte pas comme une nouvelle sieste)',day:1}]},
   {id:'prep',s:'Préparation',f:[{k:'calmAt',t:'time',l:'Début de la transition calme'},{k:'reaction',t:'one',o:'reaction',l:'Réaction à la transition'},{k:'accompAt',t:'time',l:'Début de l’accompagnement',est:1}]},
   {id:'endo',s:'Endormissement',f:[{k:'methods',t:'seq',o:'methods',l:'Méthodes, dans l’ordre utilisé'},{k:'behav',t:'many',o:'behav',l:'Comportement pendant l’endormissement'},{k:'asleepAt',t:'time',l:'Endormie à',est:1,unk:1},{k:'releaseAt',t:'time',l:'Lâche spontanément le sein à'},{k:'diff',t:'scale',o:'diff',l:'Difficulté'},{k:'outcome',t:'one',o:'outcome',l:'Tentative'},{k:'person',t:'one',o:'person',l:'Personne accompagnante'},{k:'place',t:'one',o:'place',l:'Lieu d’endormissement'}]},
   {id:'transfer',s:'Transferts',f:[{k:'transfers',t:'transfers'}]},
@@ -237,7 +249,7 @@ const F={
 
 /* ============ Données ============ */
 const DEF_PROMPT='Voici le journal de sommeil et d’alimentation de mon bébé. Analyse les tendances de la période (temps d’éveil, endormissements, faux départs, réveils nocturnes, transferts, méthodes) au regard du protocole en cours. Présente les relations comme des observations, pas comme des causalités ni des diagnostics, et propose des pistes d’ajustement prudentes.';
-const defSettings=()=>({name:'',birth:'',fsMax:45,mainMin:90,fsAbandon:1,dayStart:5,bedFrom:'18:30',frStart:6,theme:'auto',prompt:DEF_PROMPT,lastBackup:null});
+const defSettings=()=>({name:'',birth:'',fsMax:45,mainMin:90,fsAbandon:1,fsTransfer:1,dayStart:5,bedFrom:'18:30',frStart:6,theme:'auto',prompt:DEF_PROMPT,lastBackup:null});
 const defProtocol=()=>({current:'p1',phases:[
  {id:'p1',name:'Phase 1 — Faciliter les endormissements',start:'',objectives:'Des endormissements plus simples et moins longs.',instructions:'• Observer les signes de fatigue.\n• Introduire une courte transition calme.\n• Éviter les tentatives interminables.\n• Conserver les méthodes d’endormissement habituelles.',experiments:'',observations:'',results:'',log:[]},
  {id:'p2',name:'Phase 2 — Stabiliser les nuits',start:'',objectives:'• Réduire les faux départs.\n• Faciliter les rendormissements nocturnes.',instructions:'',experiments:'',observations:'',results:'',log:[]},
@@ -260,12 +272,65 @@ let ver=0;
 function save(){
  ver++;S.updatedAt=Date.now();
  try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false;toast('Enregistrement impossible sur cet appareil')}
+ syMark();
 }
+
+/* ============ Sauvegarde automatique (dépôt GitHub privé) ============ */
+// La clé reste dans un emplacement séparé : elle n'apparaît jamais dans les exports ni dans la sauvegarde.
+const SK='enola-sommeil-sync',FILE='journal-sommeil.json',GH='https://api.github.com/repos/';
+let SY=(()=>{try{return JSON.parse(localStorage.getItem(SK)||'null')||{}}catch(e){return {}}})();
+const sySave=()=>{try{localStorage.setItem(SK,JSON.stringify(SY))}catch(e){}};
+const syOn=()=>!!(SY.on&&SY.token&&SY.repo);
+const normRepo=v=>String(v||'').trim().replace(/^https?:\/\//,'').replace(/^(www\.)?github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'').split('/').slice(0,2).join('/');
+const b64=str=>{const b=new TextEncoder().encode(str);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
+function ghFetch(url,opt={},tok=SY.token){const h={Authorization:'Bearer '+tok,Accept:opt.raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};if(opt.body)h['Content-Type']='application/json';return fetch(url,{method:opt.method||'GET',body:opt.body,headers:h,cache:'no-store'})}
+function ghErr(r){const m={401:'Clé refusée : elle est incorrecte ou expirée.',403:'Accès refusé : la clé doit avoir le droit « Contents : Read and write » sur ce dépôt.',404:'Dépôt introuvable : vérifiez son nom et que la clé y a bien accès.'};return new Error(m[r.status]||'Erreur GitHub ('+r.status+')')}
+let syBusy=false,syT;
+function syMark(){if(!syOn()||syMark.off)return;SY.dirty=true;sySave();clearTimeout(syT);syT=setTimeout(syPush,8000)}
+async function syPush(force){
+ if(!syOn()||syBusy||(!SY.dirty&&!force))return;
+ if(!navigator.onLine){SY.err='En attente du réseau';sySave();return}
+ syBusy=true;const v0=ver;
+ try{
+  for(let attempt=0;attempt<2;attempt++){
+   if(!SY.sha||attempt){const g=await ghFetch(GH+SY.repo+'/contents/'+FILE);if(g.status===404)SY.sha=null;else if(g.ok)SY.sha=(await g.json()).sha;else throw ghErr(g)}
+   const body={message:'Sauvegarde automatique '+new Date().toLocaleString('fr-FR'),content:b64(JSON.stringify(S))};if(SY.sha)body.sha=SY.sha;
+   const r=await ghFetch(GH+SY.repo+'/contents/'+FILE,{method:'PUT',body:JSON.stringify(body)});
+   if(r.ok){const j=await r.json();SY.sha=j.content&&j.content.sha;SY.dirty=ver!==v0;SY.last=Date.now();SY.err=null;break}
+   if((r.status===409||r.status===422)&&!attempt)continue;
+   throw ghErr(r);
+  }
+ }catch(e){SY.err=e.message&&!/fetch|network|load/i.test(e.message)?e.message:'Réseau indisponible, nouvel essai plus tard'}
+ syBusy=false;sySave();if(SY.dirty&&!SY.err){clearTimeout(syT);syT=setTimeout(syPush,8000)}
+ if(tab==='set'&&!document.activeElement.closest('#view input,#view textarea'))render();
+}
+async function syRemote(){const r=await ghFetch(GH+SY.repo+'/contents/'+FILE,{raw:true});if(r.status===404)return null;if(!r.ok)throw ghErr(r);return JSON.parse(await r.text())}
+function syApply(d){syMark.off=true;S=migrate(d);save();syMark.off=false;SY.dirty=false;SY.last=Date.now();SY.err=null;sySave();render()}
+async function syActivate(){
+ const repo=normRepo($('#syRepo').value),token=$('#syTok').value.trim();
+ if(!repo.includes('/')||!token){toast('Renseignez le dépôt (nom/depot) et la clé');return}
+ toast('Vérification en cours…');
+ try{
+  const r=await ghFetch(GH+repo,{},token);if(!r.ok)throw ghErr(r);
+  const j=await r.json();
+  if(!j.private)throw new Error('Ce dépôt est public : vos données seraient visibles par tous. Choisissez un dépôt privé.');
+  if(j.permissions&&j.permissions.push===false)throw ghErr({status:403});
+  SY={repo:j.full_name||repo,token,on:true};sySave();
+  const remote=await syRemote();
+  if(remote&&Array.isArray(remote.events)&&remote.events.length){
+   if(!S.events.length){syApply(remote);toast('Sauvegarde trouvée et restaurée ('+remote.events.length+' événements)');return}
+   showDialog(`<p>Une sauvegarde existe déjà dans ce dépôt (${remote.events.length} événements). Ce téléphone en contient ${S.events.length}.</p><div style="display:grid;gap:8px"><button class="btn wide" data-a="syuse">Récupérer la sauvegarde sur ce téléphone</button><button class="btn wide pri" data-a="sykeep">Garder ce téléphone et remplacer la sauvegarde</button></div><p class="note">GitHub conserve toutes les versions précédentes : rien n’est perdu définitivement.</p>`);
+   return}
+  SY.dirty=true;sySave();await syPush(true);render();toast(SY.err?SY.err:'Sauvegarde automatique activée');
+ }catch(e){SY={};sySave();render();showDialog(`<p>${esc(e.message||'Connexion impossible')}</p><button class="btn wide pri" data-a="dlgok">Compris</button>`)}
+}
+window.addEventListener('online',()=>syPush());
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 const sleeps=()=>S.events.filter(e=>e.type==='sleep');
 const feeds=()=>S.events.filter(e=>e.type==='feed');
 const micros=()=>S.events.filter(e=>e.type==='micro');
+const tireds=()=>S.events.filter(e=>e.type==='tired');
 const byId=id=>S.events.find(e=>e.id===id);
 
 /* ============ Logique de sommeil ============ */
@@ -312,14 +377,28 @@ function wwMap(){ // temps d'éveil avant chaque endormissement et chaque tentat
  }
  wwCache={v:ver,at:Date.now(),m};return m;
 }
+function trFailEnd(e){for(const t of (e.transfers||[]).filter(t=>t.t!=null).sort((a,b)=>a.t-b.t)){if(t.res==='imm')return t.t;if(t.res==='diff'&&t.wakeAt!=null)return t.wakeAt}return null}
+function syncTrWake(e){ // un transfert raté termine le sommeil (sauf si le réveil a été saisi à la main)
+ if(!e||e.type!=='sleep')return false;const end=trFailEnd(e);
+ if(end!=null&&(e.wakeAt==null||e.wakeFromTr)){if(e.wakeAt!==end){e.wakeAt=end;e.wakeFromTr=true;if(!e.wakeCause)e.wakeCause='transfert';return true}}
+ else if(end==null&&e.wakeFromTr){delete e.wakeAt;delete e.wakeFromTr;if(e.wakeCause==='transfert')delete e.wakeCause}
+ return false;
+}
+function tiredObs(e){ // signes de fatigue notés à part, rattachés à cet endormissement
+ const w=wwMap()[e.id]||{},prev=w.prev?byId(w.prev):null;
+ const to=e.accompAt??e.calmAt??e.asleepAt??st(e),from=prev&&prev.wakeAt!=null&&prev.wakeAt<=to?prev.wakeAt:to-4*H;
+ return tireds().filter(x=>x.t>=from&&x.t<=to).sort((a,b)=>a.t-b.t);
+}
+const firstTired=e=>e.tiredAt??(tiredObs(e)[0]||{}).t??null;
 function epCalc(e){
+ const ft=firstTired(e);
  const w=wwMap()[e.id]||{};
  const tr=(e.transfers||[]).filter(t=>t.t!=null).sort((a,b)=>a.t-b.t);
  const ok=tr.find(t=>t.res==='ok'||t.res==='diff');
  const afterTr=ok?((ok.res==='diff'&&ok.wakeAt)?ok.wakeAt-ok.t:(e.wakeAt!=null?e.wakeAt-ok.t:null)):null;
  return {
   dur:dur(e),live:liveDur(e),ww:w.ww,wwA:w.wwA,
-  tiredToAcc:e.tiredAt!=null&&e.accompAt!=null&&e.accompAt>=e.tiredAt?e.accompAt-e.tiredAt:null,
+  tiredToAcc:ft!=null&&e.accompAt!=null&&e.accompAt>=ft?e.accompAt-ft:null,
   endo:e.accompAt!=null&&e.asleepAt!=null&&e.asleepAt>=e.accompAt?e.asleepAt-e.accompAt:null,
   toTr:tr[0]&&e.asleepAt!=null?tr[0].t-e.asleepAt:null,
   afterTr:afterTr!=null&&afterTr>=0?afterTr:null,
@@ -332,9 +411,10 @@ function dayStats(J){
  const naps=all.filter(e=>!isNight(e)),night=all.filter(isNight);
  const napsC=naps.filter(counted),blocks=night.filter(counted);
  const nd=blocks.map(liveDur);
- const mi=nd.findIndex(d=>d!=null&&d>=s.mainMin*MIN);
+ const trF=b=>s.fsTransfer&&!!b.wakeFromTr; // bloc terminé par un transfert raté
+ const mi=nd.findIndex((d,i)=>d!=null&&d>=s.mainMin*MIN&&!trF(blocks[i]));
  const fs=[];
- blocks.forEach((b,i)=>{const before=mi<0?i<blocks.length-1:i<mi;if(before&&nd[i]!=null&&nd[i]<s.fsMax*MIN)fs.push(i)});
+ blocks.forEach((b,i)=>{const before=mi<0?i<blocks.length-1||trF(b):i<mi;if(before&&(trF(b)||(nd[i]!=null&&nd[i]<s.fsMax*MIN)))fs.push(i)});
  const abandons=night.filter(e=>e.outcome==='abandon'&&(!blocks[mi]||st(e)<st(blocks[mi])));
  const wakes=[];
  for(let i=0;i<blocks.length-1;i++){if(fs.includes(i))continue;const a=blocks[i].wakeAt,b=blocks[i+1].asleepAt;wakes.push({at:a,dur:a!=null&&b!=null&&b>=a?b-a:null,ep:blocks[i]})}
@@ -347,7 +427,8 @@ function dayStats(J){
  return {J,all,naps,napsC,night,blocks,nd,mi,fs,abandons,wakes,sp,calcs,
   napTotal:sum(napsC.map(liveDur)),napUnknown:napsC.filter(e=>liveDur(e)==null).length,
   nightTotal:sum(nd),nightUnknown:nd.filter(d=>d==null).length,
-  hasDay:napsC.length>0,hasNight:blocks.length>0,
+  hasDay:napsC.length>0,hasNight:blocks.length>0,napN:napsC.filter(e=>!e.suite).length,
+  fsTr:fs.filter(i=>trF(blocks[i])).length,napFs:s.fsTransfer?napsC.filter(e=>e.wakeFromTr).length:0,
   fsCount:fs.length+(s.fsAbandon?abandons.filter(e=>e.kind==='coucher').length:0),
   mainDur:mi>=0?nd[mi]:null,firstDur:nd[0]??null,
   bedStart:first?(first.calmAt??first.accompAt??first.tiredAt??null):null,
@@ -358,7 +439,7 @@ function dayStats(J){
   feedsDay:fd.filter(x=>!x.k.n).length,feedsNight:fd.filter(x=>x.k.n).length,
   micro:mc.length,
   diffs:all.map(e=>e.diff).filter(x=>x!=null),
-  wws:calcs.filter(([e])=>e.kind==='sieste'||e===first).map(([e,c])=>({e,ww:c.ww,wwA:c.wwA})),
+  wws:calcs.filter(([e])=>(e.kind==='sieste'&&!e.suite)||e===first).map(([e,c])=>({e,ww:c.ww,wwA:c.wwA})),
   trN:sum(calcs.map(c=>c[1].trN)),trOk:sum(calcs.map(c=>c[1].trOk)),
   ctx:S.days[J]||{}
  };
@@ -421,7 +502,39 @@ function anchorOf(o,obj){if(o!=='ev')return Date.now();return obj.type==='sleep'
 function timeRow(o,id,obj,fd,k){
  const v=getPath(obj,k),est=getPath(obj,k+'Est'),unk=getPath(obj,k+'Unk');
  const ref=v??anchorOf(o,obj),hint=v!=null&&dkey(v)!==dkey(Date.now())?`<small>${new Date(v).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</small>`:'';
- return `<div class="fld"><div class="fl">${esc(fd.l)}</div><div class="trow"><label class="tval${v==null?' empty':''}">${v!=null?(est?'≈ ':'')+fmtT(v)+hint:(unk?'Inconnue':'Toucher pour choisir')}<input type="datetime-local" data-c="tset" ${A(o,id,k)} value="${localInput(ref)}" aria-label="${esc(fd.l)}"></label><div class="tadj">${[-5,-1,1].map(d=>`<button class="mini" data-a="tadj" data-d="${d}" ${A(o,id,k)}>${d>0?'+':'−'}${Math.abs(d)}</button>`).join('')}</div></div><div class="chips"><button class="chip sm" data-a="tnow" ${A(o,id,k)}>Maintenant</button>${fd.est?`<button class="chip sm${est?' on':''}" data-a="tflag" data-f="Est" ${A(o,id,k)}>Heure estimée</button>`:''}${fd.unk?`<button class="chip sm${unk?' on':''}" data-a="tflag" data-f="Unk" ${A(o,id,k)}>Heure inconnue</button>`:''}${v!=null?`<button class="chip sm ghost" data-a="tclr" ${A(o,id,k)}>Effacer</button>`:''}</div></div>`;
+ return `<div class="fld"><div class="fl">${esc(fd.l)}</div><div class="trow"><button class="tval${v==null?' empty':''}" data-a="tpick" ${A(o,id,k)} aria-label="${esc(fd.l)} : choisir l’heure">${v!=null?(est?'≈ ':'')+fmtT(v)+hint:(unk?'Inconnue':'Toucher pour choisir')}</button><div class="tadj">${[-5,-1,1].map(d=>`<button class="mini" data-a="tadj" data-d="${d}" ${A(o,id,k)}>${d>0?'+':'−'}${Math.abs(d)}</button>`).join('')}</div></div><div class="chips"><button class="chip sm" data-a="tnow" ${A(o,id,k)}>Maintenant</button>${fd.est?`<button class="chip sm${est?' on':''}" data-a="tflag" data-f="Est" ${A(o,id,k)}>Heure estimée</button>`:''}${fd.unk?`<button class="chip sm${unk?' on':''}" data-a="tflag" data-f="Unk" ${A(o,id,k)}>Heure inconnue</button>`:''}${v!=null?`<button class="chip sm ghost" data-a="tclr" ${A(o,id,k)}>Effacer</button>`:''}</div></div>`;
+}
+function setTime(o,obj,k,v){
+ setPath(obj,k,v);
+ if(v!=null&&getPath(obj,k+'Unk'))setPath(obj,k+'Unk',null);
+ if(o==='ev'&&obj.type==='sleep'&&k==='wakeAt')delete obj.wakeFromTr;
+}
+/* Sélecteur d'heure intégré (plus fiable que le sélecteur natif dans une app installée) */
+let TP=null;
+function tpOpen(o,id,k){const obj=getObj(o,id),v=getPath(obj,k);const base=v??(k==='t'||o!=='ev'?anchorOf(o,obj):guessTime(obj,k));TP={o,id,k,v:Math.floor(base/MIN)*MIN,day0:dkey(base)};tpRender()}
+function guessTime(obj,k){ // heure proposée par défaut : jamais enregistrée tant qu'on ne valide pas
+ if(obj.type!=='sleep')return anchorOf('ev',obj);
+ const order=['tiredAt','calmAt','accompAt','asleepAt','releaseAt','interAt','wakeAt'];
+ const prev=order.slice(0,Math.max(order.indexOf(k),0)).map(x=>obj[x]).filter(x=>x!=null);
+ if(k.startsWith('transfers')&&obj.asleepAt!=null)return obj.asleepAt+20*MIN;
+ if(prev.length)return Math.max(...prev)+(k==='wakeAt'?45:10)*MIN;
+ const d=new Date(anchorOf('ev',obj));const n=new Date();if(dkey(d)===dkey(n))return nowMin();return d.getTime();
+}
+function tpFix(){ // une heure de nuit choisie trop tôt passe au lendemain (ex. réveil à 6 h après un coucher à 20 h)
+ const obj=getObj(TP.o,TP.id);if(TP.o!=='ev'||obj.type!=='sleep'||!/asleepAt|releaseAt|interAt|wakeAt|transfers/.test(TP.k))return;
+ const ref=obj.accompAt??obj.calmAt??obj.tiredAt??(TP.k==='asleepAt'?null:obj.asleepAt);if(ref==null)return;
+ if(TP.v<ref-60*MIN&&TP.v+24*H-ref<18*H)TP.v+=24*H;
+ if(TP.v>ref+24*H)TP.v-=24*H;
+}
+function tpRender(){
+ const d=new Date(TP.v),h=d.getHours(),m=d.getMinutes(),dk=dkey(TP.v);
+ const days=[-1,0,1].map(x=>addDays(TP.day0,x));if(!days.includes(dk))days.splice(1,1,dk);
+ showDialog(`<div class="sub" style="text-align:center">${esc(dayLong(dk))}</div><div class="tp-big">${pad(h)}:${pad(m)}</div>
+ <div class="tp-g d">${days.map(x=>`<button class="${x===dk?'on':''}" data-a="tpd" data-v="${x}">${esc(dayLabel(x))}</button>`).join('')}</div>
+ <div class="fl">Heure</div><div class="tp-g h">${Array.from({length:24},(_,i)=>`<button class="${i===h?'on':''}" data-a="tph" data-v="${i}">${i} h</button>`).join('')}</div>
+ <div class="fl">Minutes</div><div class="tp-g m">${Array.from({length:12},(_,i)=>i*5).map(x=>`<button class="${m-m%5===x?'on':''}" data-a="tpm" data-v="${x}">${pad(x)}</button>`).join('')}</div>
+ <div class="tp-g d"><button data-a="tpa" data-v="-1">−1 min</button><button data-a="tpnow">Maintenant</button><button data-a="tpa" data-v="1">+1 min</button></div>
+ <div class="g2" style="margin:0"><button class="btn" data-a="tpx">Annuler</button><button class="btn pri" data-a="tpok">Valider</button></div>`);
 }
 function fieldHTML(o,id,obj,fd,k=fd.k){
  const v=getPath(obj,k);
@@ -438,16 +551,18 @@ function fieldHTML(o,id,obj,fd,k=fd.k){
    return tr.map((t,i)=>`<div class="tcard"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Tentative ${i+1}</b><button class="btn sm danger" data-a="trdel" data-i="${i}" data-id="${esc(id)}">Retirer</button></div>
     ${timeRow(o,id,obj,{l:'Heure du transfert',est:1},`transfers.${i}.t`)}
     ${fieldHTML(o,id,obj,{t:'one',o:'tres',l:'Résultat'},`transfers.${i}.res`)}
-    ${t.res==='imm'||t.res==='diff'?timeRow(o,id,obj,{l:'Heure du réveil'},`transfers.${i}.wakeAt`):''}
+    ${t.res==='diff'?timeRow(o,id,obj,{l:'Heure du réveil'},`transfers.${i}.wakeAt`):''}
+    ${t.res==='imm'||(t.res==='diff'&&t.wakeAt!=null)?`<p class="trfail">Transfert raté : le sommeil s’arrête à ${fmtT(t.res==='imm'?t.t:t.wakeAt)}.</p><button class="btn wide pri" style="margin-bottom:10px" data-a="resleep" data-id="${esc(id)}">Elle se rendort → nouveau sommeil</button>`:''}
     ${fieldHTML(o,id,obj,{t:'one',o:'yn',n:1,l:'Intervention nécessaire'},`transfers.${i}.inter`)}</div>`).join('')+`<button class="btn wide" data-a="tradd" data-id="${esc(id)}">+ Tentative de transfert</button>${tr.length?'':'<p class="sub">Plusieurs tentatives peuvent être notées pour un même endormissement.</p>'}`}
   case 'feedbtn':return `<div class="fld"><button class="btn wide" data-a="nightfeed" data-id="${esc(id)}">+ Tétée pendant ce réveil</button></div>`;
  }
  return '';
 }
+function tiredNote(e){const o=tiredObs(e);return `<div class="fl">Signes de fatigue avant cet endormissement</div>${o.map((x,i)=>`<div class="tcard"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Observation ${i+1}</b><button class="btn sm danger" data-a="obsdel" data-id="${esc(x.id)}">Retirer</button></div>${timeRow('ev',x.id,x,{l:'Heure'},'t')}${fieldHTML('ev',x.id,x,{k:'signs',t:'many',o:'signs',l:'Signes'})}</div>`).join('')}<button class="btn wide" style="margin-bottom:16px" data-a="obsadd" data-id="${esc(e.id)}">+ Signes de fatigue à une autre heure</button>`}
 function secSummary(e,sec){
  const c=epCalc(e);
  switch(sec.id){
-  case 'fatigue':return [lab('sleepKind',e.kind),e.tiredAt!=null?fmtT(e.tiredAt):''].filter(Boolean).join(' · ');
+  case 'fatigue':{const ft=firstTired(e);return [lab('sleepKind',e.kind),ft!=null?'fatigue '+fmtT(ft):''].filter(Boolean).join(' · ')}
   case 'prep':return e.accompAt!=null?'accomp. '+fmtT(e.accompAt):(e.calmAt!=null?'calme '+fmtT(e.calmAt):'');
   case 'endo':return e.outcome==='abandon'?'abandonnée':(e.asleepAt!=null?fmtT(e.asleepAt):(e.asleepAtUnk?'heure inconnue':''))+(e.diff?' · '+e.diff+'/5':'');
   case 'transfer':return c.trN?c.trN+' tentative'+(c.trN>1?'s':''):'';
@@ -478,9 +593,9 @@ function renderSheet(reset){
   if(cs.length)h+=`<div class="calc" style="margin-top:10px">${cs.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')}</div>`;
   if(!e.kind)h+=`<p class="warn">Choisissez le type de sommeil.</p>`;
   for(const sec of F.sleep){
-   const fs=sec.f.filter(f=>!(f.night&&!isNight(e))&&!(f.day&&isNight(e)));
+   const fs=sec.f.filter(f=>!(f.night&&!isNight(e))&&!(f.day&&isNight(e))&&!(f.legacy&&e[f.k]==null));
    const title=sec.id==='wake'&&isNight(e)&&e.kind!=='sieste'?'Réveil (nocturne ou du matin)':sec.s;
-   h+=`<details data-s="${sec.id}"${openSec.has(sec.id)?' open':''}><summary>${title}<span class="sv">${esc(secSummary(e,sec))}</span></summary>${fs.map(f=>fieldHTML('ev',e.id,e,f)).join('')}</details>`;
+   h+=`<details data-s="${sec.id}"${openSec.has(sec.id)?' open':''}><summary>${title}<span class="sv">${esc(secSummary(e,sec))}</span></summary>${sec.id==='fatigue'?tiredNote(e):''}${fs.map(f=>fieldHTML('ev',e.id,e,f)).join('')}</details>`;
   }
  }else{
   const def=F[e.type][0];
@@ -499,15 +614,15 @@ function quick(q){
  if(q==='feed'){const f=newEv('feed',{t,kind:'normale'});render();openSheet(f.id);return}
  if(q==='micro'){const m=newEv('micro',{t,kind:'micro'});render();openSheet(m.id);return}
  if(q==='tired'){
-  if(e&&!asleep(e)){if(e.tiredAt==null){e.tiredAt=t;save()}render();openSheet(e.id,'fatigue');return}
-  const n=newEv('sleep',{kind:guessKind(t),tiredAt:t});render();openSheet(n.id,'fatigue');return}
+  const o=newEv('tired',{t});render();openSheet(o.id);return}
  if(q==='accomp'){
   if(e&&!asleep(e)){if(e.accompAt==null){e.accompAt=t;save()}render();openSheet(e.id,'endo');return}
   const n=newEv('sleep',{kind:guessKind(t),accompAt:t});render();openSheet(n.id,'endo');return}
  if(q==='asleep'){
   if(e&&!asleep(e)){e.asleepAt=t;delete e.asleepAtUnk;e.outcome=e.outcome||'ok';save();render();openSheet(e.id,'endo');return}
   if(e&&asleep(e)){toast('Déjà notée endormie depuis '+fmtT(e.asleepAt));openSheet(e.id,'endo');return}
-  const n=newEv('sleep',{kind:guessKind(t),asleepAt:t,outcome:'ok'});render();openSheet(n.id,'endo');return}
+  const lp=sleeps().filter(x=>x.wakeFromTr&&x.wakeAt!=null&&t-x.wakeAt<60*MIN&&t>=x.wakeAt).sort((a,b)=>b.wakeAt-a.wakeAt)[0];
+  const n=newEv('sleep',lp?{kind:lp.kind==='sieste'?'sieste':'rendo',suite:lp.kind==='sieste'?1:undefined,asleepAt:t,outcome:'ok'}:{kind:guessKind(t),asleepAt:t,outcome:'ok'});if(lp)toast('Rendormissement après le transfert raté');render();openSheet(n.id,'endo');return}
  if(q==='transfer'){
   if(e&&asleep(e)){(e.transfers=e.transfers||[]).push({t});save();render();openSheet(e.id,'transfer');return}
   toast('Aucun sommeil en cours : notez d’abord « Bébé endormie »');return}
@@ -516,7 +631,8 @@ function quick(q){
   if(e&&!asleep(e)){toast('Pas encore endormie : indiquez l’heure d’endormissement ou « Abandonnée »');openSheet(e.id,'endo');return}
   const n=newEv('sleep',{kind:guessKind(t-30*MIN),wakeAt:t,asleepAtUnk:true,outcome:'ok'});toast('Réveil noté, heure d’endormissement inconnue');render();openSheet(n.id,'wake');return}
 }
-function suggestion(){const s=curState();return {awake:'tired',tired:'accomp',calm:'accomp',endo:'asleep',sleep:'wake'}[s.k]}
+function tiredSinceWake(){const lw=lastWake()??0,n=Date.now();return tireds().filter(x=>x.t>lw&&x.t<=n).sort((a,b)=>a.t-b.t)}
+function suggestion(){const s=curState();if(s.k==='awake'&&tiredSinceWake().length)return 'accomp';return {awake:'tired',tired:'accomp',calm:'accomp',endo:'asleep',sleep:'wake'}[s.k]}
 
 /* ============ Frise 24 h ============ */
 function frise(J,small){
@@ -528,15 +644,17 @@ function frise(J,small){
   const e0=e.accompAt??e.calmAt;
   if(e0!=null){const e1=e.asleepAt??(e.outcome==='abandon'?lastT(e):(isOpen(e)?now:null));if(e1!=null)h+=seg(e0,e1,'a')}
   if(e.asleepAt!=null){const end=e.wakeAt??(isOpen(e)?now:null);if(end!=null)h+=seg(e.asleepAt,end,'s'+(isNight(e)?' n':'')+(e.asleepAtEst||e.wakeAtEst?' e':''))}
+  for(const t of e.transfers||[])if(t.res==='imm'||t.res==='diff')h+=mk(t.res==='diff'&&t.wakeAt!=null?t.wakeAt:t.t,'w');
  }
  for(const f of feeds())h+=mk(f.t,'f');
- for(const m of micros())h+=mk(m.t,'m');
+ for(const m of micros())h+=mk(m.t,'x');
+ for(const o of tireds())h+=mk(o.t,'m');
  if(now>a&&now<b)h+=mk(now,'now');
  if(small)return `<div class="fr">${h}</div>`;
  const hs=[0,6,12,18,24].map(x=>(S.settings.frStart+x)%24+'h');
  return `<div class="fr">${h}</div><div class="frl">${hs.map(x=>`<span>${x}</span>`).join('')}</div>`;
 }
-const legend=`<div class="legend"><span><i class="lg" style="background:var(--sleep)"></i>Sieste</span><span><i class="lg" style="background:var(--night)"></i>Nuit</span><span><i class="lg" style="background:var(--tired);opacity:.5"></i>Endormissement</span><span><i class="lg" style="background:var(--feed)"></i>Tétée</span><span><i class="lg" style="background:var(--tired)"></i>Agitation</span></div>`;
+const legend=`<div class="legend"><span><i class="lg" style="background:var(--sleep)"></i>Sieste</span><span><i class="lg" style="background:var(--night)"></i>Nuit</span><span><i class="lg" style="background:var(--tired);opacity:.5"></i>Endormissement</span><span><i class="lg" style="background:var(--feed)"></i>Tétée</span><span><i class="lg" style="background:var(--tired)"></i>Signes de fatigue</span><span><i class="lg" style="background:var(--ink);opacity:.55"></i>Agitation</span><span><i class="lg" style="background:var(--warn)"></i>Transfert raté</span></div>`;
 
 /* ============ Chronologie ============ */
 function itemsOf(J){
@@ -553,15 +671,18 @@ function epText(e){
  if(e.asleepAt!=null)p.push('endormie '+(e.asleepAtEst?'≈':'')+fmtT(e.asleepAt));else if(e.asleepAtUnk)p.push('endormissement : heure inconnue');
  if(e.diff)p.push('difficulté '+e.diff+'/5');
  if(e.place)p.push(lab('place',e.place).toLowerCase());
- (e.transfers||[]).forEach(t=>p.push('transfert '+fmtT(t.t)+(t.res?' : '+lab('tres',t.res).toLowerCase():'')));
+ (e.transfers||[]).forEach(t=>p.push((t.res==='imm'||t.res==='diff'?'transfert raté ':'transfert ')+fmtT(t.t)+(t.res?' : '+lab('tres',t.res).toLowerCase():'')));
+ if(e.suite)p.unshift('reprise après transfert raté');
  if(e.wakeAt!=null)p.push('réveil '+(e.wakeAtEst?'≈':'')+fmtT(e.wakeAt));
  return p.join(' · ');
 }
 function itemHTML(e){
  if(e.type==='feed')return `<li data-a="edit" data-id="${esc(e.id)}"><span class="t">${fmtT(e.t)}</span><div><div class="ti"><span class="dot d-feed"></span>Tétée${e.side?' · '+lab('side',e.side):''}${e.kind&&e.kind!=='normale'?' · '+lab('feedKind',e.kind):''}</div><div class="tx">${[e.ctx?lab('feedCtx',e.ctx):'',e.notes?esc(e.notes):''].filter(Boolean).join(' · ')}</div></div></li>`;
- if(e.type==='micro')return `<li data-a="edit" data-id="${esc(e.id)}"><span class="t">${fmtT(e.t)}</span><div><div class="ti"><span class="dot d-micro"></span>${esc(lab('micro',e.kind)||'Agitation')}</div><div class="tx">${e.inter===1?'intervention':e.inter===0?'sans intervention':''}${e.notes?' · '+esc(e.notes):''}</div></div></li>`;
+ if(e.type==='tired')return `<li data-a="edit" data-id="${esc(e.id)}"><span class="t">${fmtT(e.t)}</span><div><div class="ti"><span class="dot d-micro"></span>Signes de fatigue</div><div class="tx">${esc([labs('signs',e.signs),e.notes].filter(Boolean).join(' · '))}</div></div></li>`;
+ if(e.type==='micro')return `<li data-a="edit" data-id="${esc(e.id)}"><span class="t">${fmtT(e.t)}</span><div><div class="ti"><span class="dot d-x"></span>${esc(lab('micro',e.kind)||'Agitation')}</div><div class="tx">${e.inter===1?'intervention':e.inter===0?'sans intervention':''}${e.notes?' · '+esc(e.notes):''}</div></div></li>`;
  const c=epCalc(e),open=isOpen(e);
- const w=!open&&e.wakeAt==null&&e.outcome!=='abandon'?'<div class="warn">Réveil non renseigné</div>':'';
+ const fe=e.wakeFromTr?e.wakeAt:null;
+ const w=(!open&&e.wakeAt==null&&e.outcome!=='abandon'?'<div class="warn">Réveil non renseigné</div>':'')+(fe!=null?`<div class="warn">Transfert raté : réveil à ${fmtT(fe)}</div>`:'');
  const d=c.dur!=null?' · '+fmtD(c.dur):(open&&c.live!=null?' · en cours, '+fmtD(c.live):'');
  return `<li data-a="edit" data-id="${esc(e.id)}"><span class="t">${fmtT(st(e))}</span><div><div class="ti"><span class="dot d-${e.kind||'sieste'}"></span>${lab('sleepKind',e.kind)||'Sommeil'}${e.outcome==='abandon'?' · tentative abandonnée':''}${d}</div><div class="tx">${esc(epText(e))}${c.ww!=null&&e.kind!=='rendo'?' · éveil avant : '+fmtD(c.ww):''}</div>${w}</div></li>`;
 }
@@ -571,7 +692,7 @@ function chrono(J){const it=itemsOf(J);return it.length?`<ul class="tl">${it.map
 function dayKV(ds){
  const s=S.settings,live=ds.J===today();
  const rows=[
-  ['Siestes',ds.napsC.length?ds.napsC.length+' · '+fmtD(ds.napTotal)+(ds.napUnknown?` (+${ds.napUnknown} durée inconnue)`:''):'—'],
+  ['Siestes',ds.napN?ds.napN+' · '+fmtD(ds.napTotal)+(ds.napUnknown?` (+${ds.napUnknown} durée inconnue)`:''):'—'],
   ['Temps d’éveil',ds.wws.filter(w=>w.ww!=null).map(w=>fmtD(w.ww)).join(', ')||'—'],
   ['Difficulté moyenne',ds.diffs.length?r1(avg(ds.diffs))+' / 5':'—'],
   ['Transferts réussis',ds.trN?ds.trOk+' / '+ds.trN:'—'],
@@ -580,7 +701,8 @@ function dayKV(ds){
   ['1er sommeil dans le lit',ds.firstBed!=null?fmtT(ds.firstBed):'—'],
   ['Début du bloc principal',ds.mainStart!=null?fmtT(ds.mainStart):'—'],
   ['Bloc principal',ds.mainDur!=null?fmtD(ds.mainDur):'—'],
-  ['Faux départs',ds.hasNight||ds.fsCount?String(ds.fsCount):'—'],
+  ['Faux départs du soir',ds.hasNight||ds.fsCount?ds.fsCount+(ds.fsTr?` (dont ${ds.fsTr} transfert${ds.fsTr>1?'s':''} raté${ds.fsTr>1?'s':''})`:''):'—'],
+  ['Faux départs en sieste',ds.napFs?ds.napFs+' (transfert raté)':'—'],
   ['Éveils nocturnes',ds.hasNight?ds.wakes.length+(ds.wakes.length?' · '+fmtD(sum(ds.wakes.map(w=>w.dur)))+' éveillée':''):'—'],
   ['Micro-réveils / agitations',ds.micro?String(ds.micro):'—'],
   ['Fin de nuit',ds.nightEnd!=null?fmtT(ds.nightEnd):'—'],
@@ -601,14 +723,14 @@ function vToday(){
  const L=today(),ds=dayStats(L),pv=dayStats(addDays(L,-1)),s=curState(),lf=lastFeed(),sug=suggestion(),now=Date.now();
  const age=ageTxt();
  let hero=`<section class="hero ${s.k}"><div class="hl">${s.label}</div><div class="big">${s.since!=null?fmtD(now-s.since):'—'}</div><div class="hs">`;
- if(s.k==='awake')hero+=s.since!=null?'Dernier réveil à '+fmtT(s.since):'Notez un premier réveil pour démarrer le compteur';
+ if(s.k==='awake'){hero+=s.since!=null?'Dernier réveil à '+fmtT(s.since):'Notez un premier réveil pour démarrer le compteur';const tw=tiredSinceWake();if(tw.length)hero+=`<br>Signes de fatigue : ${tw.map(x=>fmtT(x.t)+(x.signs&&x.signs.length?' ('+esc(labs('signs',x.signs).toLowerCase())+')':'')).join(', ')} · premiers il y a ${fmtD(now-tw[0].t)}`}
  else if(s.k==='sleep')hero+=`${lab('sleepKind',s.e.kind)} · endormie ${s.e.asleepAt!=null?'à '+fmtT(s.e.asleepAt):'(heure inconnue)'}${epCalc(s.e).ww!=null?' · après '+fmtD(epCalc(s.e).ww)+' d’éveil':''}`;
  else{const lw=lastWake();hero+=lw!=null?'Éveillée depuis '+fmtD(now-lw)+' (réveil '+fmtT(lw)+')':''}
  hero+=`</div>${s.e?`<button class="btn sm" data-a="edit" data-id="${esc(s.e.id)}">Compléter ${s.k==='sleep'?'ce sommeil':'cet endormissement'}</button>`:''}</section>`;
  const lfAgo=lf?fmtD(now-lf.t):null;
  const tiles=`<div class="g2">
   <div class="tile" data-a="${lf?'edit':''}" data-id="${lf?esc(lf.id):''}"><div class="k">Dernière tétée</div><div class="v">${lf?fmtT(lf.t):'—'}</div><div class="d">${lf?(lf.side?lab('side',lf.side)+' · ':'')+'il y a '+lfAgo:'aucune notée'}</div></div>
-  <div class="tile"><div class="k">Siestes</div><div class="v">${ds.napsC.length}${ds.napsC.length?' · '+fmtD(ds.napTotal):''}</div><div class="d">sommeil diurne${ds.napUnknown?' · '+ds.napUnknown+' durée inconnue':''}</div></div>
+  <div class="tile"><div class="k">Siestes</div><div class="v">${ds.napN}${ds.napN?' · '+fmtD(ds.napTotal):''}</div><div class="d">sommeil diurne${ds.napUnknown?' · '+ds.napUnknown+' durée inconnue':''}</div></div>
   <div class="tile"><div class="k">Nuit dernière</div><div class="v">${pv.hasNight?fmtD(pv.nightTotal):'—'}</div><div class="d">${pv.hasNight?pv.wakes.length+' éveil'+(pv.wakes.length>1?'s':'')+' · '+pv.fsCount+' faux départ'+(pv.fsCount>1?'s':''):'non renseignée'}</div></div>
   <div class="tile"><div class="k">Tétées</div><div class="v">${ds.feedsDay+ds.feedsNight}</div><div class="d">${ds.feedsDay} jour · ${ds.feedsNight} nuit</div></div>
  </div>`;
@@ -629,7 +751,7 @@ function vHist(){
  }
  const ks=dataDays();
  if(!ks.length)return `<h1>Historique</h1><div class="card"><p class="empty-s">Les journées enregistrées apparaîtront ici.</p></div>`;
- return `<div class="top"><div><h1>Historique</h1><div class="sub">${ks.length} journée${ks.length>1?'s':''} · touchez une journée pour la consulter ou la corriger</div></div></div>${ks.map(J=>{const ds=dayStats(J);return `<div class="card" data-a="hsel" data-j="${J}" style="cursor:pointer"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${dayLabel(J)}</b><span class="sub">${[ds.hasDay?ds.napsC.length+' sieste'+(ds.napsC.length>1?'s':'')+' · '+fmtD(ds.napTotal):'',ds.hasNight?'nuit '+fmtD(ds.nightTotal):''].filter(Boolean).join(' · ')}</span></div>${frise(J)}<div class="sub" style="margin-top:6px">${[ds.hasNight?ds.wakes.length+' éveil(s) · '+ds.fsCount+' faux départ(s)':'',ds.diffs.length?'difficulté '+r1(avg(ds.diffs))+'/5':'',(ds.ctx.tags||[]).map(t=>lab('ctxTags',t)).join(', ')].filter(Boolean).map(esc).join(' · ')}</div></div>`}).join('')}`;
+ return `<div class="top"><div><h1>Historique</h1><div class="sub">${ks.length} journée${ks.length>1?'s':''} · touchez une journée pour la consulter ou la corriger</div></div></div>${ks.map(J=>{const ds=dayStats(J);return `<div class="card" data-a="hsel" data-j="${J}" style="cursor:pointer"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${dayLabel(J)}</b><span class="sub">${[ds.hasDay?ds.napN+' sieste'+(ds.napN>1?'s':'')+' · '+fmtD(ds.napTotal):'',ds.hasNight?'nuit '+fmtD(ds.nightTotal):''].filter(Boolean).join(' · ')}</span></div>${frise(J)}<div class="sub" style="margin-top:6px">${[ds.hasNight?ds.wakes.length+' éveil(s) · '+ds.fsCount+' faux départ(s)':'',ds.diffs.length?'difficulté '+r1(avg(ds.diffs))+'/5':'',(ds.ctx.tags||[]).map(t=>lab('ctxTags',t)).join(', ')].filter(Boolean).map(esc).join(' · ')}</div></div>`}).join('')}`;
 }
 
 /* ============ Statistiques ============ */
@@ -646,7 +768,7 @@ function periodStats(keys){
  return {ds,eps,
   day:avg(ds.map(d=>d.hasDay?d.napTotal:null)),night:avg(ds.map(d=>d.hasNight?d.nightTotal:null)),
   tot:avg(ds.map(d=>d.hasDay&&d.hasNight?d.napTotal+d.nightTotal:null)),
-  naps:avg(ds.map(d=>d.hasDay?d.napsC.length:null)),
+  naps:avg(ds.map(d=>d.hasDay?d.napN:null)),
   ww:avg(ds.flatMap(d=>d.wws.map(w=>w.ww))),
   diff:avg(ds.flatMap(d=>d.diffs)),
   main:avg(ds.map(d=>d.mainDur)),
@@ -733,12 +855,14 @@ function vSet(){
   <div class="g2" style="margin:10px 0 0"><button class="btn" data-a="dl" data-v="txt">Texte</button><button class="btn" data-a="dl" data-v="json">JSON</button><button class="btn" data-a="dl" data-v="csv">CSV événements</button><button class="btn" data-a="dl" data-v="csvd">CSV journées</button></div>
   <details style="margin-top:10px"><summary>Consigne ajoutée en tête du bilan</summary><textarea data-c="txt" ${A('set','','prompt')} rows="5">${esc(s.prompt)}</textarea></details>
  </div>
- <div class="card"><h2>Sauvegarde</h2><p class="sub">${lb==null?'Aucune sauvegarde complète pour l’instant.':'Dernière sauvegarde il y a '+lb+' jour'+(lb>1?'s':'')+'.'} Pensez à en faire une chaque semaine (fichier JSON à garder dans Fichiers ou iCloud).</p>
+ <div class="card"><h2>Sauvegarde automatique</h2>${syOn()?`<p>${SY.err?`<span class="warn">${esc(SY.err)}</span>`:'Active'}<br><span class="sub">Dépôt privé ${esc(SY.repo)} · ${SY.last?'dernière sauvegarde '+(Date.now()-SY.last<MIN?'à l’instant':'il y a '+fmtD(Date.now()-SY.last)):'pas encore de sauvegarde'}${SY.dirty?' · modifications en attente':''}</span></p><div class="g2"><button class="btn pri" data-a="sypush">Sauvegarder maintenant</button><button class="btn" data-a="syrestore">Restaurer</button></div><button class="btn wide danger" style="margin-top:4px" data-a="syoff">Désactiver</button>`:`<p class="sub">Copie automatique des données dans un dépôt GitHub <b>privé</b>, quelques secondes après chaque saisie, dès qu’il y a du réseau.</p><div class="fld"><div class="fl">Dépôt privé (nom/dépôt)</div><input type="text" id="syRepo" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Mailys210/sommeil-donnees" value="${esc(SY.repo||'')}"></div><div class="fld"><div class="fl">Clé d’accès GitHub</div><input type="password" id="syTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></div><button class="btn pri wide" data-a="syon">Activer</button><p class="note">La clé reste sur ce téléphone et n’apparaît dans aucun export.</p>`}</div>
+ <div class="card"><h2>Sauvegarde manuelle (fichier)</h2><p class="sub">${lb==null?'Aucune sauvegarde fichier pour l’instant.':'Dernière sauvegarde fichier il y a '+lb+' jour'+(lb>1?'s':'')+'.'} ${syOn()?'Facultative tant que la sauvegarde automatique est active.':'Pensez à en faire une chaque semaine (fichier JSON à garder dans Fichiers ou iCloud).'}</p>
   <div class="g2"><button class="btn pri" data-a="backup">Sauvegarder</button><label class="btn" style="display:grid;place-items:center">Restaurer<input type="file" accept="application/json,.json" data-c="restore" hidden></label></div></div>
  <div class="card"><h2>Bébé</h2><div class="fld"><div class="fl">Prénom</div><input type="text" data-c="str" ${A('set','','name')} value="${esc(s.name)}"></div><div class="fld"><div class="fl">Date de naissance (pour l’âge dans les bilans)</div><input type="date" data-c="str" ${A('set','','birth')} value="${esc(s.birth)}"></div></div>
  <div class="card"><h2>Définitions des calculs</h2>
   ${num('fsMax','Faux départ : sommeil du coucher plus court que',5,180,'min, suivi d’un réveil, avant le bloc principal')}
   ${num('mainMin','Bloc nocturne principal : premier bloc d’au moins',30,600,'min')}
+  ${fieldHTML('set','',s,{k:'fsTransfer',t:'one',o:'yn',n:1,l:'Compter un transfert raté comme faux départ (quelle que soit la durée du sommeil)'})}
   ${fieldHTML('set','',s,{k:'fsAbandon',t:'one',o:'yn',n:1,l:'Compter une tentative de coucher abandonnée comme faux départ'})}
   ${num('dayStart','Bascule de journée (une tétée avant cette heure appartient à la veille si hors nuit)',0,10,'h')}
   <div class="fld"><div class="fl">À partir de quelle heure un endormissement est proposé comme « coucher du soir »</div><input type="time" data-c="str" ${A('set','','bedFrom')} value="${esc(s.bedFrom)}"></div>
@@ -746,7 +870,7 @@ function vSet(){
  </div>
  <div class="card"><h2>Affichage</h2>${fieldHTML('set','',s,{k:'theme',t:'one',o:'theme',l:'Thème (le mode sombre suit l’iPhone en automatique)'})}</div>
  <div class="card"><h2>Données</h2><p class="sub">${S.events.length} événements enregistrés. Stockage ${storageOK?'actif':'indisponible'} sur cet appareil.</p><button class="btn danger wide" data-a="wipe">Effacer toutes les données</button></div>
- <p class="note" style="text-align:center">Journal de sommeil · version 1 · format de données ${SCHEMA}</p>`;
+ <p class="note" style="text-align:center">Journal de sommeil · version 4 · format de données ${SCHEMA}</p>`;
 }
 O.theme=[['auto','Automatique'],['light','Clair'],['dark','Sombre']];
 
@@ -761,12 +885,13 @@ function csvEvents(keys){
   const k=evKey(e).k;
   if(e.type==='sleep'){const c=epCalc(e);return {id:e.id,jour:k,type:'sommeil',sous_type:lab('sleepKind',e.kind),heure:iso(st(e)),fatigue:iso(e.tiredAt),signes:labs('signs',e.signs),transition_calme:iso(e.calmAt),reaction:lab('reaction',e.reaction),accompagnement:iso(e.accompAt),methodes:(e.methods||[]).map(m=>lab('methods',m)).join(' > '),comportement:labs('behav',e.behav),endormie:iso(e.asleepAt),endormie_estimee:e.asleepAtEst?'oui':'',endormie_inconnue:e.asleepAtUnk?'oui':'',lache_sein:iso(e.releaseAt),difficulte:e.diff??'',tentative:lab('outcome',e.outcome),personne:lab('person',e.person),lieu:lab('place',e.place),transferts:(e.transfers||[]).map(t=>fmtT(t.t)+' '+lab('tres',t.res)+(t.wakeAt?' (réveil '+fmtT(t.wakeAt)+')':'')+(t.inter===1?' +intervention':'')).join(' | '),transferts_reussis:c.trOk,reveil:iso(e.wakeAt),reveil_estime:e.wakeAtEst?'oui':'',type_reveil:lab('wakeType',e.wakeType),comportement_reveil:[labs('nightBehav',e.nightBehav),labs('wakeMood',e.wakeMood)].filter(Boolean).join(', '),yeux:lab('eyes',e.eyes),intervention:iso(e.interAt),cause:lab('wakeCause',e.wakeCause),sieste_prolongee:e.extended===1?'oui':e.extended===0?'non':'',duree_min:mins(c.dur),eveil_avant_min:mins(c.ww),eveil_avant_accomp_min:mins(c.wwA),duree_endormissement_min:mins(c.endo),notes:e.notes}}
   if(e.type==='feed')return {id:e.id,jour:k,type:'tétée',sous_type:evKey(e).n?'nuit':'jour',heure:iso(e.t),sein:lab('side',e.side),type_tetee:lab('feedKind',e.kind),contexte:lab('feedCtx',e.ctx),notes:e.notes};
+  if(e.type==='tired')return {id:e.id,jour:k,type:'fatigue',heure:iso(e.t),signes:labs('signs',e.signs),notes:e.notes};
   return {id:e.id,jour:k,type:'agitation',sous_type:lab('micro',e.kind),heure:iso(e.t),intervention:e.inter===1?'oui':e.inter===0?'non':'',reveil:iso(e.endAt),notes:e.notes};
  });
  return '﻿'+[cols.join(';'),...rows.map(r=>cols.map(c=>csvCell(r[c])).join(';'))].join('\r\n');
 }
 function dayRow(ds){
- return {jour:ds.J,siestes:ds.napsC.length,sommeil_diurne_min:mins(ds.napTotal),siestes_duree_inconnue:ds.napUnknown,debut_coucher:ds.bedStart!=null?fmtT(ds.bedStart):'',endormissement_soir:ds.firstAsleep!=null?fmtT(ds.firstAsleep):'',premier_sommeil_lit:ds.firstBed!=null?fmtT(ds.firstBed):'',debut_bloc_principal:ds.mainStart!=null?fmtT(ds.mainStart):'',bloc_principal_min:mins(ds.mainDur),premier_bloc_min:mins(ds.firstDur),faux_departs:ds.hasNight?ds.fsCount:'',eveils_nocturnes:ds.hasNight?ds.wakes.length:'',eveils_duree_min:mins(sum(ds.wakes.map(w=>w.dur))),micro_reveils:ds.micro,fin_nuit:ds.nightEnd!=null?fmtT(ds.nightEnd):'',sommeil_nocturne_min:ds.hasNight?mins(ds.nightTotal):'',total_24h_min:ds.hasDay||ds.hasNight?mins(ds.napTotal+ds.nightTotal):'',temps_eveil_min:ds.wws.map(w=>mins(w.ww)).filter(x=>x!=='').join(' '),difficulte_moy:ds.diffs.length?r1(avg(ds.diffs)):'',transferts:ds.trN,transferts_reussis:ds.trOk,tetees_jour:ds.feedsDay,tetees_nuit:ds.feedsNight,contexte:(ds.ctx.tags||[]).map(t=>lab('ctxTags',t)).join(', '),humeur:lab('mood',ds.ctx.mood),fatigue_maman:ds.ctx.momFatigue??'',commentaire:ds.ctx.notes||''};
+ return {jour:ds.J,siestes:ds.napN,sommeil_diurne_min:mins(ds.napTotal),siestes_duree_inconnue:ds.napUnknown,debut_coucher:ds.bedStart!=null?fmtT(ds.bedStart):'',endormissement_soir:ds.firstAsleep!=null?fmtT(ds.firstAsleep):'',premier_sommeil_lit:ds.firstBed!=null?fmtT(ds.firstBed):'',debut_bloc_principal:ds.mainStart!=null?fmtT(ds.mainStart):'',bloc_principal_min:mins(ds.mainDur),premier_bloc_min:mins(ds.firstDur),faux_departs:ds.hasNight?ds.fsCount:'',faux_departs_transfert:ds.fsTr,faux_departs_sieste:ds.napFs,eveils_nocturnes:ds.hasNight?ds.wakes.length:'',eveils_duree_min:mins(sum(ds.wakes.map(w=>w.dur))),micro_reveils:ds.micro,fin_nuit:ds.nightEnd!=null?fmtT(ds.nightEnd):'',sommeil_nocturne_min:ds.hasNight?mins(ds.nightTotal):'',total_24h_min:ds.hasDay||ds.hasNight?mins(ds.napTotal+ds.nightTotal):'',temps_eveil_min:ds.wws.map(w=>mins(w.ww)).filter(x=>x!=='').join(' '),difficulte_moy:ds.diffs.length?r1(avg(ds.diffs)):'',transferts:ds.trN,transferts_reussis:ds.trOk,tetees_jour:ds.feedsDay,tetees_nuit:ds.feedsNight,contexte:(ds.ctx.tags||[]).map(t=>lab('ctxTags',t)).join(', '),humeur:lab('mood',ds.ctx.mood),fatigue_maman:ds.ctx.momFatigue??'',commentaire:ds.ctx.notes||''};
 }
 function csvDays(keys){const rows=keys.map(k=>dayRow(dayStats(k)));const cols=Object.keys(rows[0]);return '﻿'+[cols.join(';'),...rows.map(r=>cols.map(c=>csvCell(r[c])).join(';'))].join('\r\n')}
 function jsonExport(keys){
@@ -780,7 +905,7 @@ function textExport(keys){
  L.push(`# Journal de sommeil — ${s.name||'Bébé'}`);
  if(age)L.push(`Âge : ${age}`);
  L.push(`Période : ${keys.length>1?'du '+dayLong(keys[0])+' au '+dayLong(keys.at(-1)):dayLong(keys[0])} (${keys.length} jour${keys.length>1?'s':''})`,`Exporté le ${new Date().toLocaleString('fr-FR')}`,'');
- L.push('## Définitions utilisées',`- Une journée = les siestes du jour + la nuit qui suit (coucher du soir et rendormissements jusqu’au matin).`,`- Faux départ : sommeil du coucher de moins de ${s.fsMax} min suivi d’un réveil, avant le bloc principal${s.fsAbandon?' ; une tentative de coucher abandonnée compte aussi':''}.`,`- Bloc nocturne principal : premier bloc de nuit d’au moins ${s.mainMin} min.`,`- Temps d’éveil : de la fin du sommeil précédent à l’endormissement.`,`- « ≈ » = heure estimée ; les heures inconnues ne sont jamais inventées et les durées correspondantes sont exclues des totaux.`,'');
+ L.push('## Définitions utilisées',`- Une journée = les siestes du jour + la nuit qui suit (coucher du soir et rendormissements jusqu’au matin).`,`- Faux départ : sommeil du coucher de moins de ${s.fsMax} min suivi d’un réveil, avant le bloc principal${s.fsAbandon?' ; une tentative de coucher abandonnée compte aussi':''}${s.fsTransfer?' ; un bloc terminé par un transfert raté compte toujours comme faux départ (le soir avant le bloc principal, ou en sieste : « faux départ en sieste »)':''}.`,`- Bloc nocturne principal : premier bloc de nuit d’au moins ${s.mainMin} min.`,`- Temps d’éveil : de la fin du sommeil précédent à l’endormissement.`,`- « ≈ » = heure estimée ; les heures inconnues ne sont jamais inventées et les durées correspondantes sont exclues des totaux.`,'');
  if(cur){L.push('## Protocole en cours',`${cur.name}${cur.start?' (depuis le '+dayLong(cur.start)+')':''}`);
   for(const [k,l] of [['objectives','Objectifs'],['instructions','Consignes'],['experiments','Expérimentations en cours'],['observations','Observations'],['results','Résultats']])if(cur[k])L.push(`${l} :`,cur[k]);
   const lg=pr.phases.flatMap(p=>(p.log||[]).map(x=>({...x,ph:p.name}))).filter(x=>dkey(x.at)>=addDays(keys[0],-14)).sort((a,b)=>a.at-b.at);
@@ -795,11 +920,12 @@ function textExport(keys){
   L.push('',`### ${dayLong(k)}${k===today()?' (en cours)':''}`);
   const cx=[(c.tags||[]).map(t=>lab('ctxTags',t)).join(', '),c.mood?'humeur : '+lab('mood',c.mood).toLowerCase():'',c.momFatigue?'fatigue maman '+c.momFatigue+'/5':'',c.notes?'« '+c.notes+' »':''].filter(Boolean);
   if(cx.length)L.push('Contexte : '+cx.join(' ; '));
-  L.push(`Résumé : ${ds.napsC.length} sieste(s), ${fmtD(ds.napTotal)} de jour${ds.napUnknown?' (+'+ds.napUnknown+' de durée inconnue)':''} · nuit ${ds.hasNight?fmtD(ds.nightTotal):'non renseignée'} · ${ds.wakes.length} éveil(s) nocturne(s) · ${ds.fsCount} faux départ(s) · bloc principal ${fmtD(ds.mainDur)} · tétées ${ds.feedsDay} jour / ${ds.feedsNight} nuit${ds.diffs.length?' · difficulté moy. '+r1(avg(ds.diffs))+'/5':''}`);
+  L.push(`Résumé : ${ds.napN} sieste(s), ${fmtD(ds.napTotal)} de jour${ds.napUnknown?' (+'+ds.napUnknown+' de durée inconnue)':''} · nuit ${ds.hasNight?fmtD(ds.nightTotal):'non renseignée'} · ${ds.wakes.length} éveil(s) nocturne(s) · ${ds.fsCount} faux départ(s)${ds.fsTr?' dont '+ds.fsTr+' par transfert raté':''}${ds.napFs?' · '+ds.napFs+' faux départ(s) en sieste':''} · bloc principal ${fmtD(ds.mainDur)} · tétées ${ds.feedsDay} jour / ${ds.feedsNight} nuit${ds.diffs.length?' · difficulté moy. '+r1(avg(ds.diffs))+'/5':''}`);
   if(ds.hasNight)L.push(`Nuit : début du coucher ${fmtT(ds.bedStart)} · endormie ${fmtT(ds.firstAsleep)} · 1er sommeil au lit ${fmtT(ds.firstBed)} · bloc principal dès ${fmtT(ds.mainStart)} · fin de nuit ${fmtT(ds.nightEnd)}`);
   L.push('Chronologie :');
   for(const e of it){
    if(e.type==='feed'){L.push(`- ${fmtT(e.t)} Tétée${evKey(e).n?' (nuit)':''} : ${[lab('side',e.side),lab('feedKind',e.kind),lab('feedCtx',e.ctx)].filter(Boolean).join(', ').toLowerCase()}${e.notes?' — '+e.notes:''}`);continue}
+   if(e.type==='tired'){L.push(`- ${fmtT(e.t)} Signes de fatigue${e.signs&&e.signs.length?' : '+labs('signs',e.signs).toLowerCase():''}${e.notes?' — '+e.notes:''}`);continue}
    if(e.type==='micro'){L.push(`- ${fmtT(e.t)} ${lab('micro',e.kind)}${e.inter===1?', intervention':e.inter===0?', sans intervention':''}${e.endAt?', calme à '+fmtT(e.endAt):''}${e.notes?' — '+e.notes:''}`);continue}
    const cc=epCalc(e),d=[];
    if(e.tiredAt!=null)d.push(`fatigue ${e.tiredAtEst?'≈':''}${fmtT(e.tiredAt)}${e.signs&&e.signs.length?' ('+labs('signs',e.signs).toLowerCase()+')':''}`);
@@ -813,14 +939,15 @@ function textExport(keys){
    if(e.outcome==='abandon')d.push('TENTATIVE ABANDONNÉE');
    if(e.diff)d.push(`difficulté ${e.diff}/5`);
    if(e.place)d.push('lieu : '+lab('place',e.place).toLowerCase());
-   (e.transfers||[]).forEach((t,i)=>d.push(`transfert ${i+1} à ${fmtT(t.t)}${t.res?' : '+lab('tres',t.res).toLowerCase():''}${t.wakeAt?' (réveil '+fmtT(t.wakeAt)+')':''}${t.inter===1?', intervention nécessaire':''}`));
+   if(e.suite)d.unshift('reprise après un transfert raté (même sieste)');
+   (e.transfers||[]).forEach((t,i)=>d.push(`transfert ${i+1} à ${fmtT(t.t)}${t.res?' : '+lab('tres',t.res).toLowerCase():''}${t.res==='imm'||t.res==='diff'?' (TRANSFERT RATÉ)':''}${t.wakeAt?' (réveil '+fmtT(t.wakeAt)+')':''}${t.inter===1?', intervention nécessaire':''}`));
    if(e.wakeAt!=null)d.push(`réveil ${e.wakeAtEst?'≈':''}${fmtT(e.wakeAt)}${e.wakeType?' '+lab('wakeType',e.wakeType).toLowerCase():''}`);
    else if(isOpen(e))d.push('toujours endormie au moment de l’export');else if(e.outcome!=='abandon')d.push('heure de réveil non renseignée');
    const wb=[labs('nightBehav',e.nightBehav),lab('eyes',e.eyes),labs('wakeMood',e.wakeMood)].filter(Boolean).join(', ');if(wb)d.push('au réveil : '+wb.toLowerCase());
    if(e.interAt!=null)d.push('intervention '+fmtT(e.interAt));
    if(e.wakeCause)d.push('cause probable : '+lab('wakeCause',e.wakeCause).toLowerCase());
    if(e.extended===1)d.push('sieste prolongée avec accompagnement');
-   const calc=[cc.dur!=null?'durée '+fmtD(cc.dur):'',cc.ww!=null&&e.kind!=='rendo'?'éveil avant '+fmtD(cc.ww):'',cc.ww!=null&&e.kind==='rendo'?'éveillée '+fmtD(cc.ww)+' avant ce rendormissement':'',cc.tiredToAcc!=null?'fatigue→accompagnement '+fmtD(cc.tiredToAcc):'',cc.endo!=null?'endormissement '+fmtD(cc.endo):'',cc.toTr!=null?'endormie→transfert '+fmtD(cc.toTr):'',cc.afterTr!=null?'sommeil après transfert '+fmtD(cc.afterTr):''].filter(Boolean);
+   const calc=[cc.dur!=null?'durée '+fmtD(cc.dur):'',cc.ww!=null&&e.kind!=='rendo'?'éveil avant '+fmtD(cc.ww):'',cc.ww!=null&&e.kind==='rendo'?'éveillée '+fmtD(cc.ww)+' avant ce rendormissement':'',cc.tiredToAcc!=null?'premiers signes de fatigue→accompagnement '+fmtD(cc.tiredToAcc):'',cc.endo!=null?'endormissement '+fmtD(cc.endo):'',cc.toTr!=null?'endormie→transfert '+fmtD(cc.toTr):'',cc.afterTr!=null?'sommeil après transfert '+fmtD(cc.afterTr):''].filter(Boolean);
    L.push(`- ${fmtT(st(e))} ${lab('sleepKind',e.kind)} : ${d.join(' · ')}${calc.length?' [calculs : '+calc.join(', ')+']':''}${e.notes?' — Notes : '+e.notes:''}`);
   }
  }
@@ -854,7 +981,7 @@ function render(){
  const v={today:vToday,hist:vHist,stats:vStats,proto:vProto,set:vSet}[tab];
  try{$('#view').innerHTML=v()}catch(err){console.error(err);$('#view').innerHTML=`<h1>Oups</h1><p class="warn">Erreur d’affichage : ${esc(err.message)}</p><p class="sub">Vos données sont intactes. Exportez une sauvegarde depuis Paramètres si le problème persiste.</p>`}
 }
-function changed(o){if(o==='ev'&&ed){const e=byId(ed.id);if(e)e.upd=Date.now()}save();if(ed)renderSheet();const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view')&&/TEXTAREA|INPUT/.test(a.tagName)))render()}
+function changed(o){if(o==='ev'&&ed){const e=byId(ed.id);if(e){e.upd=Date.now();if(syncTrWake(e)){openSec.add('wake');toast('Transfert raté : sommeil terminé à '+fmtT(e.wakeAt))}}}save();if(ed)renderSheet();const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view')&&/TEXTAREA|INPUT/.test(a.tagName)))render()}
 function getObj(o,id){
  if(o==='ev')return byId(id);
  if(o==='day')return S.days[id]||(S.days[id]={});
@@ -878,12 +1005,23 @@ document.addEventListener('click',ev=>{
   case 'dlgok':closeDialog();return;
   case 'one':{let v=d.n?Number(d.v):d.v;const cur=getPath(obj,d.k);if(d.k==='kind'&&d.o==='ev'&&obj.type==='sleep'&&cur===v)return;setPath(obj,d.k,cur===v?null:v);if(d.k==='asleepAt')delete obj.asleepAtUnk;changed(d.o);return}
   case 'many':{let arr=[...(getPath(obj,d.k)||[])];const i=arr.indexOf(d.v);if(i>=0)arr.splice(i,1);else arr.push(d.v);if(d.k==='signs'){if(d.v==='aucun'&&i<0)arr=['aucun'];else arr=arr.filter(x=>x!=='aucun'||d.v==='aucun')}setPath(obj,d.k,arr.length?arr:null);changed(d.o);return}
-  case 'tnow':setPath(obj,d.k,nowMin());if(d.k==='asleepAt')delete obj.asleepAtUnk;changed(d.o);return;
-  case 'tadj':{const base=getPath(obj,d.k)??nowMin();setPath(obj,d.k,base+Number(d.d)*MIN);if(d.k==='asleepAt')delete obj.asleepAtUnk;changed(d.o);return}
+  case 'tnow':setTime(d.o,obj,d.k,nowMin());changed(d.o);return;
+  case 'tpick':tpOpen(d.o,d.id,d.k);return;
+  case 'tph':{const x=new Date(TP.v);x.setHours(Number(d.v));TP.v=x.getTime();tpFix();tpRender();return}
+  case 'tpm':{const x=new Date(TP.v);x.setMinutes(Number(d.v));TP.v=x.getTime();tpRender();return}
+  case 'tpa':TP.v+=Number(d.v)*MIN;tpRender();return;
+  case 'tpnow':TP.v=nowMin();tpRender();return;
+  case 'tpd':{const x=new Date(TP.v),y=kdate(d.v);y.setHours(x.getHours(),x.getMinutes());TP.v=y.getTime();tpRender();return}
+  case 'tpx':TP=null;closeDialog();return;
+  case 'tpok':{const o=getObj(TP.o,TP.id);if(o){setTime(TP.o,o,TP.k,TP.v);changed(TP.o)}TP=null;closeDialog();return}
+  case 'tadj':{const base=getPath(obj,d.k)??(d.o==='ev'?guessTime(obj,d.k):nowMin());setTime(d.o,obj,d.k,base+Number(d.d)*MIN);changed(d.o);return}
   case 'tflag':{const f=d.k+d.f,on=!getPath(obj,f);setPath(obj,f,on||null);if(d.f==='Unk'&&on)setPath(obj,d.k,null);changed(d.o);return}
-  case 'tclr':setPath(obj,d.k,null);setPath(obj,d.k+'Est',null);changed(d.o);return;
+  case 'tclr':setTime(d.o,obj,d.k,null);setPath(obj,d.k+'Est',null);changed(d.o);return;
   case 'tradd':{const e=byId(d.id);(e.transfers=e.transfers||[]).push({t:nowMin()});openSec.add('transfer');changed('ev');return}
   case 'trdel':{const e=byId(d.id);e.transfers.splice(Number(d.i),1);if(!e.transfers.length)delete e.transfers;changed('ev');return}
+  case 'obsadd':{const e=byId(d.id),w=wwMap()[e.id]||{},prev=w.prev?byId(w.prev):null,end=e.accompAt??e.calmAt??e.asleepAt??st(e);const os=tiredObs(e);let t=(os.length?os[0].t:end)-10*MIN;const lo=prev&&prev.wakeAt!=null?prev.wakeAt:end-4*H;if(t<lo)t=Math.min(lo+MIN,end);newEv('tired',{t:Math.floor(t/MIN)*MIN});openSec.add('fatigue');renderSheet();render();toast('Observation ajoutée : ajustez l’heure et les signes');return}
+  case 'obsdel':{const o=byId(d.id);S.events=S.events.filter(x=>x!==o);lastDeleted=o;save();renderSheet();render();toast('Observation retirée',true);return}
+  case 'resleep':{const e=byId(d.id),end=e.wakeAt??nowMin(),live=Date.now()-end<3*H;const n=newEv('sleep',{kind:e.kind==='sieste'?'sieste':'rendo',suite:e.kind==='sieste'?1:undefined,outcome:'ok',anchor:end+MIN,asleepAt:live?nowMin():undefined});render();openSheet(n.id,'endo');toast(live?'Rendormie maintenant : ajustez l’heure si besoin':'Indiquez l’heure du rendormissement');return}
   case 'nightfeed':{const e=byId(d.id);const f=newEv('feed',{t:e.wakeAt??nowMin(),kind:'normale',ctx:'rendo'});render();openSheet(f.id);toast('Tétée ajoutée : complétez le sein');return}
   case 'add':{const J=d.j;showDialog(`<p><b>Ajouter à ${esc(dayLabel(J))}</b></p><div style="display:grid;gap:8px">${[['feed','Tétée'],['sieste','Sieste'],['coucher','Coucher du soir'],['rendo','Rendormissement nocturne'],['micro','Micro-réveil ou agitation']].map(([k,l])=>`<button class="btn wide" data-a="addk" data-k="${k}" data-j="${J}">${l}</button>`).join('')}<button class="btn wide" data-a="dlgok">Annuler</button></div>`);return}
   case 'addk':{closeDialog();const J=d.j,isT=J===today();const base=kdate(J).getTime();const hh={feed:12,sieste:13,coucher:20,rendo:26,micro:26}[d.k];const anchor=isT&&d.k!=='coucher'&&d.k!=='rendo'?nowMin():base+hh*H;let e;
@@ -900,13 +1038,19 @@ document.addEventListener('click',ev=>{
    if(d.v==='csv')download(nm+'-evenements.csv',csvEvents(ks),'text/csv;charset=utf-8');
    if(d.v==='csvd')download(nm+'-journees.csv',csvDays(ks),'text/csv;charset=utf-8');return}
   case 'backup':download(`sauvegarde-sommeil-${dkey(Date.now())}.json`,JSON.stringify(S),'application/json').then(ok=>{if(ok){S.settings.lastBackup=Date.now();save();render()}});return;
-  case 'wipe':ask('Effacer définitivement toutes les données de cet appareil ? Faites d’abord une sauvegarde.','Tout effacer',()=>ask('Confirmez : tout effacer ?','Oui, effacer',()=>{S=migrate(null);save();render();toast('Données effacées')}));return;
+  case 'syon':syActivate();return;
+  case 'sypush':SY.dirty=true;sySave();toast('Sauvegarde en cours…');syPush(true).then(()=>toast(SY.err||'Sauvegarde effectuée'));return;
+  case 'syoff':ask('Désactiver la sauvegarde automatique sur ce téléphone ? La copie déjà sur GitHub est conservée.','Désactiver',()=>{SY={repo:SY.repo};sySave();render()});return;
+  case 'syrestore':ask('Remplacer les données de ce téléphone par la dernière sauvegarde GitHub ?','Restaurer',async()=>{try{const d=await syRemote();if(!d||!Array.isArray(d.events)){toast('Aucune sauvegarde trouvée');return}syApply(d);toast('Restauré : '+d.events.length+' événements')}catch(e){toast(e.message||'Connexion impossible')}});return;
+  case 'syuse':closeDialog();syRemote().then(d=>{syApply(d);toast('Sauvegarde récupérée')}).catch(e=>toast(e.message));return;
+  case 'sykeep':closeDialog();SY.dirty=true;sySave();syPush(true).then(()=>{render();toast(SY.err||'Sauvegarde automatique activée')});return;
+  case 'wipe':ask('Effacer définitivement toutes les données de cet appareil ? Faites d’abord une sauvegarde.','Tout effacer',()=>ask('Confirmez : tout effacer ?','Oui, effacer',()=>{const was=syOn();SY={repo:SY.repo};sySave();S=migrate(null);save();render();toast(was?'Données effacées · sauvegarde automatique désactivée (la copie GitHub est conservée)':'Données effacées')}));return;
   case 'phcur':{const p=getObj('ph',d.id);const prev=S.protocol.phases.find(x=>x.id===S.protocol.current);S.protocol.current=p.id;if(!p.start)p.start=dkey(Date.now());(p.log=p.log||[]).push({at:Date.now(),text:'Début de la phase'+(prev?' (après « '+prev.name+' »)':'')});save();render();return}
   case 'phlog':{const t=$('#log-'+d.id).value.trim();if(!t)return;const p=getObj('ph',d.id);(p.log=p.log||[]).push({at:Date.now(),text:t});save();render();toast('Ajustement noté');return}
  }
 });
-let txtT;
-document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.c!=='txt')return;const obj=getObj(el.dataset.o,el.dataset.id);setPath(obj,el.dataset.k,el.value||null);clearTimeout(txtT);txtT=setTimeout(save,400)});
+let txtT,txtP=false;
+document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.c!=='txt')return;const obj=getObj(el.dataset.o,el.dataset.id);setPath(obj,el.dataset.k,el.value||null);txtP=true;clearTimeout(txtT);txtT=setTimeout(()=>{txtP=false;save()},400)});
 document.addEventListener('change',ev=>{
  const el=ev.target,c=el.dataset.c;if(!c)return;
  if(c==='txt'){save();return}
@@ -914,15 +1058,16 @@ document.addEventListener('change',ev=>{
  if(c==='restore'){const f=el.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t)}catch(e){toast('Fichier illisible');return}if(!d||!Array.isArray(d.events)){toast('Ce fichier n’est pas une sauvegarde du journal');return}
   ask(`Remplacer les données actuelles par cette sauvegarde (${d.events.length} événements) ?`,'Restaurer',()=>{S=migrate(d);save();render();toast('Sauvegarde restaurée')})});el.value='';return}
  const obj=getObj(el.dataset.o,el.dataset.id);if(!obj)return;
- if(c==='tset'){const v=parseLocal(el.value);if(v==null)return;setPath(obj,el.dataset.k,v);if(el.dataset.k==='asleepAt')delete obj.asleepAtUnk}
+ if(c==='tset'){const v=parseLocal(el.value);if(v==null)return;setTime(el.dataset.o,obj,el.dataset.k,v)}
  else if(c==='num'){const n=Number(el.value);if(!isFinite(n)||el.value==='')return;setPath(obj,el.dataset.k,Math.max(Number(el.min),Math.min(Number(el.max),n)))}
  else if(c==='str')setPath(obj,el.dataset.k,el.value);
  changed(el.dataset.o);
 });
 $('#shbg').addEventListener('click',closeSheet);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(ed)renderSheet()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(txtP){clearTimeout(txtT);txtP=false;save()}if(SY.dirty)syPush()}else{render();if(ed)renderSheet();syPush()}});
 setInterval(()=>{if(document.hidden)return;if(tab==='today'){const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view')&&/TEXTAREA|INPUT/.test(a.tagName)))render()}},20000);
 render();
+setTimeout(()=>syPush(),3000);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
