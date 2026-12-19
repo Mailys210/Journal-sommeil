@@ -396,7 +396,13 @@ const O={
  diff:[[1,'Rapide et paisible'],[2,'Légère agitation, facilement apaisée'],[3,'Alternance entre calme et agitation'],[4,'Laborieux, plusieurs interventions'],[5,'Très difficile ou tentative abandonnée']],
  outcome:[['ok','Réussie'],['abandon','Abandonnée']],
  place:[['lit','Lit bébé'],['cododo','Berceau cododo'],['lit_parents','Lit partagé'],['bras','Bras'],['portebb','Porte-bébé'],['sein','Sein'],['poussette','Poussette'],['cosy','Cosy'],['voiture','Voiture'],['hamac','Hamac'],['autre','Autre']],
- tres:[['ok','Réussi'],['back','Raté, mais rendormie aussitôt'],['imm','Réveil immédiat'],['diff','Réveil différé']],
+ tres:[['ok','Réussi (sommeil durable)'],['back','Raté, rendormie aussitôt'],['imm','Raté, réveil immédiat'],['diff','Raté, réveil différé'],['unk','Résultat inconnu']],
+ dest:[['cododo','Cododo'],['lit','Lit bébé'],['lit_parents','Lit parental'],['bras','Bras'],['portebb','Porte-bébé'],['poussette','Poussette'],['autre','Autre']],
+ napEnd:[['spont','Spontanément'],['ext','Événement extérieur (bruit, sortie…)'],['transfert','Lors d’un transfert'],['provo','Réveillée volontairement']],
+ microBehav:[['yeux','Frotte les yeux'],['sursaut','Sursauts'],['jambes','Jambes levées'],['bras','Agitation des bras'],['retourn_t','Tentative de retournement'],['retourn','Retournement'],['rale','Râlements'],['pleurs','Pleurs']],
+ eyes3:[['ouverts','Yeux ouverts'],['fermes','Yeux fermés'],['inconnu','Inconnu']],
+ interType:[['sucette','Sucette'],['main','Main posée'],['chut','Chut, voix'],['berce','Bercement'],['sein','Sein'],['bras','Prise dans les bras'],['autre','Autre']],
+ microOut:[['poursuivi','Sommeil poursuivi'],['reveil','Réveil complet'],['inconnu','Inconnu']],
  resume:[['sein','Sein'],['bras','Bras'],['berce','Bercement'],['sucette','Sucette'],['main','Main posée'],['autre','Autre']],
  wakeType:[['spont','Spontané'],['provo','Provoqué']],
  wakeMood:[['sourit','Souriante'],['calme','Calme'],['raleuse','Râleuse'],['agitee','Agitée'],['pleurs','Pleurs'],['fatiguee','Encore fatiguée']],
@@ -436,20 +442,20 @@ const F={
  feed:[{id:'main',s:'Tétée',f:[{k:'t',t:'time',l:'Heure'},{k:'kind',t:'one',o:'feedKind',l:'Type',show:e=>FM()!=='bib'},{k:'side',t:'one',o:'side',l:'Sein',show:e=>!isBot(e)},{k:'ml',t:'ml',l:'Quantité bue (ml, facultatif)',show:isBot},{k:'milk',t:'one',o:'milk',l:'Lait',show:isBot},{k:'ctx',t:'one',o:'feedCtx',l:'Contexte'},{k:'notes',t:'text',l:'Observations'}]}],
  tired:[{id:'main',s:'Signes de fatigue',f:[{k:'t',t:'time',l:'Heure des signes'},{k:'signs',t:'many',o:'signs',l:'Signes observés'},{k:'notes',t:'text',l:'Observations'}]}],
  ritual:[{id:'main',s:'Rituel ou habitude',f:[{k:'t',t:'time',l:'Heure'},{k:'kinds',t:'many',o:'ritual',l:'Ce qui a été fait'},{k:'person',t:'one',o:'person',l:'Avec'},{k:'notes',t:'text',l:'Précisions (durée, ambiance, réaction de bébé…)'}]}],
- micro:[{id:'main',s:'Agitation nocturne',f:[{k:'t',t:'time',l:'Heure'},{k:'kind',t:'one',o:'micro',l:'Nature'},{k:'inter',t:'one',o:'yn',n:1,l:'Intervention nécessaire'},{k:'endAt',t:'time',l:'Calme revenu à (facultatif)'},{k:'notes',t:'text',l:'Observations'}]}],
+ micro:[{id:'main',s:'Micro-réveil ou agitation',f:[{k:'t',t:'time',l:'Heure'},{t:'info',f:m=>{const e=epAt(m.t);return e?'Survenu '+fmtD(m.t-e.asleepAt)+' après l’endormissement de '+fmtT(e.asleepAt)+'.':''}},{k:'kind',t:'one',o:'micro',l:'Nature'},{k:'behav',t:'many',o:'microBehav',l:'Comportements observés'},{k:'eyes',t:'one',o:'eyes3',l:'Yeux'},{k:'inter',t:'one',o:'yn',n:1,l:'Intervention nécessaire'},{k:'interType',t:'one',o:'interType',l:'Type d’intervention',show:m=>m.inter===1},{k:'endAt',t:'time',l:'Retour au calme à (facultatif)'},{k:'out',t:'one',o:'microOut',l:'Ensuite'},{k:'notes',t:'text',l:'Observations'}]}],
  sleep:[
   {id:'fatigue',s:'Type et fatigue',f:[{k:'kind',t:'one',o:'sleepKind',l:'Type de sommeil',req:1},{k:'tiredAt',t:'time',l:'Premiers signes de fatigue (ancienne saisie)',est:1,legacy:1},{k:'signs',t:'many',o:'signs',l:'Signes observés (ancienne saisie)',legacy:1},{k:'suite',t:'one',o:'yn',n:1,l:'Reprise après un transfert raté (ne compte pas comme une nouvelle sieste)',day:1}]},
   {id:'prep',s:'Préparation',f:[{k:'calmAt',t:'time',l:'Début de la transition calme'},{k:'reaction',t:'one',o:'reaction',l:'Réaction à la transition'},{k:'accompAt',t:'time',l:'Début de l’accompagnement',est:1}]},
   {id:'endo',s:'Endormissement',f:[{k:'methods',t:'seq',o:'methods',l:'Méthodes, dans l’ordre utilisé'},{k:'behav',t:'seq',o:'behav',l:'Comportement pendant l’endormissement, dans l’ordre'},{k:'asleepAt',t:'time',l:'Endormie à',est:1,unk:1},{k:'releaseAt',t:'time',l:'Lâche spontanément le sein à'},{k:'diff',t:'scale',o:'diff',l:'Difficulté'},{k:'outcome',t:'one',o:'outcome',l:'Tentative'},{k:'person',t:'one',o:'person',l:'Personne accompagnante'},{k:'place',t:'one',o:'place',l:'Lieu d’endormissement'}]},
-  {id:'transfer',s:'Transferts',f:[{k:'transfers',t:'transfers'}]},
-  {id:'wake',s:'Réveil',f:[{k:'wakeAt',t:'time',l:'Heure du réveil',est:1},{k:'wakeType',t:'one',o:'wakeType',l:'Réveil'},{k:'nightBehav',t:'many',o:'nightBehav',l:'Comportement au réveil nocturne',night:1},{k:'eyes',t:'one',o:'eyes',l:'Yeux',night:1},{k:'interAt',t:'time',l:'Début de l’intervention',night:1},{k:'wakeMood',t:'many',o:'wakeMood',l:'Comportement au réveil'},{k:'wakeCause',t:'one',o:'wakeCause',l:'Cause probable'},{k:'extended',t:'one',o:'yn',n:1,l:'Sieste prolongée avec accompagnement',day:1},{k:'nightFeed',t:'feedbtn',night:1}]},
+  {id:'transfer',s:'Transferts et changements de lieu',f:[{k:'transfers',t:'transfers'}]},
+  {id:'wake',s:'Réveil',f:[{k:'wakeAt',t:'time',l:'Heure du réveil',est:1},{k:'wakeType',t:'one',o:'wakeType',l:'Réveil'},{k:'nightBehav',t:'many',o:'nightBehav',l:'Comportement au réveil nocturne',night:1},{k:'eyes',t:'one',o:'eyes',l:'Yeux',night:1},{k:'interAt',t:'time',l:'Début de l’intervention',night:1},{k:'wakeMood',t:'many',o:'wakeMood',l:'Comportement au réveil'},{k:'wakeCause',t:'one',o:'wakeCause',l:'Cause probable'},{k:'napEnd',t:'one',o:'napEnd',l:'Fin de la sieste',day:1},{k:'extended',t:'one',o:'yn',n:1,l:'Sieste prolongée avec accompagnement (ne compte pas comme une nouvelle sieste)',day:1},{k:'mobEnd',t:'time',l:'Parent libéré à (facultatif, sinon estimé)',night:1},{k:'relayBy',t:'one',o:'person',l:'Relais pris par (facultatif)',night:1},{k:'relayAt',t:'time',l:'Relais à',night:1,show:e=>e.relayBy!=null},{k:'nightFeed',t:'feedbtn',night:1}]},
   {id:'notes',s:'Observations',f:[{k:'notes',t:'text',l:'Notes libres'}]}
  ]
 };
 
 /* ============ Données ============ */
 const DEF_PROMPT='Voici le journal de sommeil et d’alimentation de mon bébé. Analyse les tendances de la période (temps d’éveil, endormissements, faux départs, réveils nocturnes, transferts, méthodes) au regard du protocole en cours. Présente les relations comme des observations, pas comme des causalités ni des diagnostics, et propose des pistes d’ajustement prudentes.';
-const defSettings=()=>({name:'',birth:'',fsMax:45,mainMin:90,fsAbandon:1,fsTransfer:1,dayStart:5,bedFrom:'18:30',frStart:6,theme:'hour',darkFrom:'20:00',darkTo:'07:00',prompt:DEF_PROMPT,lastBackup:null,aiFreq:7,aiLast:null,aiSnooze:null,aiApp:'claude',aiNotes:'',aiLink:'',sex:CFG.edition==='test'?'':'f',feedMode:CFG.edition==='test'?'':'sein',accomp:'',due:'',tsize:1,proName:'',proTel:'',proMail:'',onboarded:false,consent:false});
+const defSettings=()=>({name:'',birth:'',fsMax:45,mainMin:90,wakeLong:20,inclPartial:0,fsAbandon:1,fsTransfer:1,dayStart:5,bedFrom:'18:30',frStart:6,theme:'hour',darkFrom:'20:00',darkTo:'07:00',prompt:DEF_PROMPT,lastBackup:null,aiFreq:7,aiLast:null,aiSnooze:null,aiApp:'claude',aiNotes:'',aiLink:'',sex:CFG.edition==='test'?'':'f',feedMode:CFG.edition==='test'?'':'sein',accomp:'',due:'',tsize:1,proName:'',proTel:'',proMail:'',onboarded:false,consent:false});
 const defProtocol=()=>({current:'p1',phases:[
  {id:'p1',name:'Phase 1 — Faciliter les endormissements',start:'',objectives:'Des endormissements plus simples et moins longs.',instructions:'• Observer les signes de fatigue.\n• Introduire une courte transition calme.\n• Éviter les tentatives interminables.\n• Conserver les méthodes d’endormissement habituelles.',experiments:'',observations:'',results:'',log:[]},
  {id:'p2',name:'Phase 2 — Stabiliser les nuits',start:'',objectives:'• Réduire les faux départs.\n• Faciliter les rendormissements nocturnes.',instructions:'',experiments:'',observations:'',results:'',log:[]},
@@ -468,6 +474,14 @@ function migrate(d){
  if(typeof d.settings.fsAbandon==='boolean')d.settings.fsAbandon=d.settings.fsAbandon?1:0;
  d.protocol=d.protocol&&Array.isArray(d.protocol.phases)?d.protocol:defProtocol();
  d.firsts=Array.isArray(d.firsts)?d.firsts:[];
+ if(CFG.edition==='perso'&&d.protocol&&!d.protocol.p1b&&!d.protocol.phases.some(p=>p.id==='p1b')){ // phase ajoutée le 18/12/2026, sans toucher aux autres
+  const i=d.protocol.phases.findIndex(p=>p.id==='p1');
+  d.protocol.phases.splice(i<0?0:i+1,0,{id:'p1b',name:'Phase 1 bis — Consolider les endormissements et stabiliser le sommeil',start:'2026-12-19',end:'2026-12-22',
+   objectives:'• Consolider la facilité des endormissements.\n• Observer les micro-réveils précoces.\n• Identifier les conditions favorables aux transferts.\n• Réduire la mobilisation parentale nocturne.\n• Ne pas augmenter la charge d’accompagnement.',
+   instructions:'• Observer les signes de fatigue persistants plutôt que les signes isolés.\n• Ne pas imposer de temps d’éveil fixe.\n• Conserver les méthodes habituelles.\n• Éviter les tentatives interminables.\n• Ne pas prolonger systématiquement les siestes.\n• Observer les frottements des yeux en début de sommeil.\n• Ne pas imposer de délai fixe avant les transferts.\n• Ne pas travailler sur l’endormissement autonome pour le moment.',
+   indicators:'• Durée et difficulté des endormissements\n• Micro-réveils dans les 10 premières minutes\n• Réussite des transferts selon le lieu et le délai\n• Mobilisation parentale nocturne',experiments:'',observations:'',results:'',log:[{at:Date.now(),text:'Phase ajoutée (du 19 au 22 décembre 2026)'}]});
+  d.protocol.current='p1b';d.protocol.p1b=1;
+ }
  d.gone=Array.isArray(d.gone)?d.gone:[];
  if(d.settings.accomp==='oui')d.settings.accomp='app';
  if(!Array.isArray(d.settings.carers))d.settings.carers=CFG.edition==='test'&&!d.events.length?[]:[{c:'maman',l:'Maman'},{c:'papa',l:'Papa'},{c:'mamie',l:'Mamie'}];
@@ -549,7 +563,7 @@ const st=e=>e.asleepAt??e.accompAt??e.calmAt??e.tiredAt??e.wakeAt??e.anchor??e.c
 const times=e=>[e.tiredAt,e.calmAt,e.accompAt,e.asleepAt,e.releaseAt,e.wakeAt,e.interAt,e.anchor,e.created,...(e.transfers||[]).flatMap(t=>[t.t,t.wakeAt])].filter(x=>x!=null);
 const lastT=e=>Math.max(...times(e));
 const isOpen=e=>!e.wakeAt&&e.outcome!=='abandon'&&Date.now()-lastT(e)<14*H;
-const counted=e=>e.outcome!=='abandon'&&(asleep(e)||e.wakeAt!=null);
+const counted=e=>e.outcome!=='abandon'?(asleep(e)||e.wakeAt!=null):(e.asleepAt!=null&&e.wakeAt!=null&&e.wakeAt>e.asleepAt); // une tentative abandonnée après quelques minutes de sommeil compte comme micro-sieste
 const dur=e=>e.asleepAt!=null&&e.wakeAt!=null&&e.wakeAt>=e.asleepAt?e.wakeAt-e.asleepAt:null;
 const liveDur=e=>dur(e)??(e.asleepAt!=null&&isOpen(e)?Date.now()-e.asleepAt:null);
 const lday=t=>dkey(t-S.settings.dayStart*H);
@@ -582,7 +596,7 @@ function wwMap(){ // temps d'éveil avant chaque endormissement et chaque tentat
  for(const e of sleeps().slice().sort((a,b)=>st(a)-st(b))){
   const pw=prev&&prev.wakeAt;
   m[e.id]={ww:pw!=null&&e.asleepAt!=null&&e.asleepAt>=pw?e.asleepAt-pw:null,wwA:pw!=null&&e.accompAt!=null&&e.accompAt>=pw?e.accompAt-pw:null,prev:prev&&prev.id};
-  if(counted(e))prev=e;
+  if(counted(e)&&(!prev||prev.wakeAt==null||e.wakeAt==null||e.wakeAt>=prev.wakeAt))prev=e; // fin réelle du dernier sommeil (micro-siestes comprises)
  }
  wwCache={v:ver,at:Date.now(),m};return m;
 }
@@ -602,31 +616,35 @@ const firstTired=e=>e.tiredAt??(tiredObs(e)[0]||{}).t??null;
 function epCalc(e){
  const ft=firstTired(e);
  const w=wwMap()[e.id]||{};
- const tr=(e.transfers||[]).filter(t=>t.t!=null).sort((a,b)=>a.t-b.t);
- const ok=tr.find(t=>t.res==='ok'||t.res==='diff');
- const afterTr=ok?((ok.res==='diff'&&ok.wakeAt)?ok.wakeAt-ok.t:(e.wakeAt!=null?e.wakeAt-ok.t:null)):null;
+ const tl=trList(e),tr=tl.map(x=>x.t),dt=durableTr(e);
+ const okx=tl.find(x=>x.r==='ok'||x.r==='diff'),ok=okx&&okx.t;
+ const afterTr=okx?okx.after:null;
+ const b0=e.calmAt??e.accompAt;
  return {
   dur:dur(e),live:liveDur(e),ww:w.ww,wwA:w.wwA,
   tiredToAcc:ft!=null&&e.accompAt!=null&&e.accompAt>=ft?e.accompAt-ft:null,
   endo:e.accompAt!=null&&e.asleepAt!=null&&e.asleepAt>=e.accompAt?e.asleepAt-e.accompAt:null,
   toTr:tr[0]&&e.asleepAt!=null?tr[0].t-e.asleepAt:null,
   afterTr:afterTr!=null&&afterTr>=0?afterTr:null,
-  trN:tr.length,trOk:tr.filter(t=>t.res==='ok').length,
-  bedAt:e.place==='lit'&&e.asleepAt!=null?e.asleepAt:(ok?ok.t:null)
+  trN:tr.length,trOk:tl.filter(x=>x.r==='ok').length,trFail:tl.filter(x=>x.fail).length,trUnk:tl.filter(x=>x.r==null||x.r==='unk').length,
+  calm:e.calmAt!=null&&e.accompAt!=null&&e.accompAt>=e.calmAt?e.accompAt-e.calmAt:null,
+  durTr:dt?dt.t.t:null,toDurable:dt&&b0!=null&&dt.t.t>=b0?dt.t.t-b0:null,asleepToDurable:dt&&e.asleepAt!=null&&dt.t.t>=e.asleepAt?dt.t.t-e.asleepAt:null,
+  sleep:sleepDur(e),q:durQ(e),
+  bedAt:(e.place==='lit'||e.place==='cododo')&&e.asleepAt!=null?e.asleepAt:(ok?ok.t:null)
  };
 }
 function dayStats(J){
  const s=S.settings,all=sleeps().filter(e=>epKey(e)===J).sort((a,b)=>st(a)-st(b));
  const naps=all.filter(e=>!isNight(e)),night=all.filter(isNight);
  const napsC=naps.filter(counted),blocks=night.filter(counted);
- const nd=blocks.map(liveDur);
+ const nd=blocks.map(sleepDur);
  const trF=b=>s.fsTransfer&&!!b.wakeFromTr; // bloc terminé par un transfert raté
  const bkN=b=>s.fsTransfer?(b.transfers||[]).filter(t=>t.res==='back'&&t.t!=null).length:0; // transfert raté mais sommeil poursuivi : faux départ quand même
  const fsBack=sum(blocks.map(bkN));
  const mi=nd.findIndex((d,i)=>d!=null&&d>=s.mainMin*MIN&&!trF(blocks[i]));
  const fs=[];
  blocks.forEach((b,i)=>{const before=mi<0?i<blocks.length-1||trF(b):i<mi;if(before&&(trF(b)||(nd[i]!=null&&nd[i]<s.fsMax*MIN)))fs.push(i)});
- const abandons=night.filter(e=>e.outcome==='abandon'&&(!blocks[mi]||st(e)<st(blocks[mi])));
+ const abandons=night.filter(e=>e.outcome==='abandon'&&!counted(e)&&(!blocks[mi]||st(e)<st(blocks[mi])));
  const wakes=[];
  for(let i=0;i<blocks.length-1;i++){if(fs.includes(i))continue;const a=blocks[i].wakeAt,b=blocks[i+1].asleepAt;wakes.push({at:a,dur:a!=null&&b!=null&&b>=a?b-a:null,ep:blocks[i]})}
  const sp=nightSpan(J);
@@ -635,9 +653,9 @@ function dayStats(J){
  const calcs=all.map(e=>[e,epCalc(e)]);
  const first=night[0];
  const bedTimes=blocks.map(b=>epCalc(b).bedAt).filter(x=>x!=null);
- return {J,all,naps,napsC,night,blocks,nd,mi,fs,abandons,wakes,sp,calcs,
-  napTotal:sum(napsC.map(liveDur)),napUnknown:napsC.filter(e=>liveDur(e)==null).length,
-  nightTotal:sum(nd),nightUnknown:nd.filter(d=>d==null).length,
+ const d0={J,all,naps,napsC,night,blocks,nd,mi,fs,abandons,wakes,sp,calcs,
+  napTotal:unionDur(napsC),napUnknown:napsC.filter(e=>liveDur(e)==null).length,
+  nightTotal:unionDur(blocks),nightUnknown:nd.filter(d=>d==null).length,
   hasDay:napsC.length>0,hasNight:blocks.length>0,napN:napsC.filter(e=>!e.suite).length,
   fsTr:fs.filter(i=>trF(blocks[i])).length+fsBack,napFs:s.fsTransfer?napsC.filter(e=>e.wakeFromTr).length+sum(napsC.map(bkN)):0,
   fsCount:fs.length+fsBack+(s.fsAbandon?abandons.filter(e=>e.kind==='coucher').length:0),
@@ -654,6 +672,114 @@ function dayStats(J){
   trN:sum(calcs.map(c=>c[1].trN)),trOk:sum(calcs.map(c=>c[1].trOk)),
   ctx:S.days[J]||{}
  };
+ return Object.assign(d0,dayExtra(d0));
+}
+/* ============ Calculs centralisés (v26) : écran Aujourd'hui, historique, statistiques et exports ============ */
+const FAIL=['imm','diff','back'];
+function trList(e){ // transferts triés : résultat saisi ou déduit, délai, lieu de départ, sommeil obtenu
+ const tr=(e.transfers||[]).filter(t=>t.t!=null).slice().sort((a,b)=>a.t-b.t);
+ const end=e.wakeAt??(isOpen(e)?Date.now():null);let from=e.place||null;
+ return tr.map((t,i)=>{
+  let r=t.res&&t.res!=='unk'?t.res:null,ded=false;
+  if(!t.res){if(i<tr.length-1){r='back';ded=true}else if(e.wakeAt!=null&&!e.wakeFromTr&&e.wakeAt-t.t>=30*MIN){r='ok';ded=true}} // jamais d'échec supposé sans indice
+  const nx=tr[i+1],stop=nx?nx.t:end;
+  const after=r==='ok'?(stop!=null?stop-t.t:null):r==='diff'&&t.wakeAt!=null?t.wakeAt-t.t:null;
+  const x={t,i,r,ded,fail:FAIL.includes(r),from,dest:t.dest||null,delay:e.asleepAt!=null&&t.t>=e.asleepAt?t.t-e.asleepAt:null,after:after!=null&&after>=0?after:null};
+  if(r==='ok'||r==='diff'||(r==null&&t.dest))from=t.dest||null;
+  return x;
+ });
+}
+function durableTr(e){const tl=trList(e);const i=tl.map(x=>x.r).lastIndexOf('ok');if(i<0)return null;return tl.slice(i+1).some(x=>x.fail)?null:tl[i]}
+function segs(e){ // sommeil découpé par lieu : [lieu, début, fin], sans créer d'épisode supplémentaire
+ if(e.asleepAt==null)return [];const end=e.wakeAt??(isOpen(e)?Date.now():null);if(end==null||end<=e.asleepAt)return [];
+ const out=[];let cur=e.place||null,a=e.asleepAt;
+ for(const x of trList(e)){const t=x.t.t;if(t<a||t>end)continue;
+  if(x.r==='imm'){out.push([cur,a,t]);return out.filter(z=>z[2]>z[1])}
+  if(x.r==='ok'||x.r==='diff'||(x.r==null&&x.dest)){out.push([cur,a,t]);cur=x.dest||'?';a=t;if(x.r==='diff'&&x.t.wakeAt!=null){out.push([cur,a,Math.min(x.t.wakeAt,end)]);return out.filter(z=>z[2]>z[1])}}
+ }
+ out.push([cur,a,end]);return out.filter(z=>z[2]>z[1]);
+}
+const PCAT=['cododo','lit','lit_parents','bras','sein','portebb','autre','inconnu'];
+const PCAT_L={cododo:'Cododo',lit:'Lit bébé',lit_parents:'Lit parental',bras:'Bras',sein:'Sein',portebb:'Porte-bébé',autre:'Autres lieux',inconnu:'Lieu inconnu'};
+const pcat=p=>p==null||p==='?'?'inconnu':PCAT.includes(p)?p:'autre';
+const epAt=t=>sleeps().find(e=>e.asleepAt!=null&&e.asleepAt<=t&&(e.wakeAt??(isOpen(e)?Date.now():e.asleepAt))>=t)||null;
+function microIn(e){if(e.asleepAt==null)return [];const end=e.wakeAt??(isOpen(e)?Date.now():e.asleepAt);return micros().filter(m=>m.t>=e.asleepAt&&m.t<=end)}
+const awakeIn=e=>sum(microIn(e).filter(m=>m.out==='reveil'&&m.endAt!=null&&m.endAt>m.t).map(m=>m.endAt-m.t)); // éveils confirmés de durée connue
+const sleepDur=e=>{const d=liveDur(e);return d==null?null:Math.max(0,d-awakeIn(e))};
+const durQ=e=>(e.asleepAt==null||e.asleepAtUnk)?'inconnue':e.wakeAt==null?'incomplète':(e.asleepAtEst||e.wakeAtEst)?'estimée':'exacte';
+function unionIv(iv){const a=iv.filter(x=>x[1]>x[0]).sort((x,y)=>x[0]-y[0]),m=[];for(const x of a){const l=m.at(-1);if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else m.push([x[0],x[1]])}return m}
+const ivLen=iv=>sum(unionIv(iv).map(x=>x[1]-x[0]));
+function unionDur(eps){ // pas de double comptage si deux sommeils se chevauchent ; interruptions connues déduites
+ const iv=[];for(const e of eps){const l=liveDur(e);if(l!=null)iv.push([e.asleepAt,e.asleepAt+l])}
+ return Math.max(0,ivLen(iv)-sum(eps.map(awakeIn)));
+}
+function anomalies(e){ // incohérences signalées, jamais corrigées automatiquement
+ const a=[];
+ if(e.type==='sleep'){
+  if(e.calmAt!=null&&e.accompAt!=null&&e.calmAt>e.accompAt)a.push('transition calme notée après le début de l’accompagnement');
+  if(e.accompAt!=null&&e.asleepAt!=null&&e.accompAt>e.asleepAt)a.push('accompagnement noté après l’endormissement');
+  if(e.asleepAt!=null&&e.wakeAt!=null&&e.wakeAt<e.asleepAt)a.push('réveil noté avant l’endormissement');
+  if(e.asleepAt!=null&&e.wakeAt!=null&&e.wakeAt-e.asleepAt>14*H)a.push('sommeil de plus de 14 h');
+  (e.transfers||[]).forEach((t,i)=>{if(t.t==null)return;
+   if(e.asleepAt!=null&&t.t<e.asleepAt)a.push(`transfert ${i+1} (${fmtT(t.t)}) noté avant l’endormissement`);
+   if(e.wakeAt!=null&&t.t>e.wakeAt)a.push(`transfert ${i+1} (${fmtT(t.t)}) noté après le réveil de ${fmtT(e.wakeAt)}`);
+   if(t.wakeAt!=null&&t.wakeAt<t.t)a.push(`transfert ${i+1} : réveil noté avant le transfert`);});
+  if(e.asleepAt!=null&&counted(e)){const end=e.wakeAt??(isOpen(e)?Date.now():null);
+   if(end!=null)for(const o of sleeps()){if(o===e||!counted(o)||o.asleepAt==null||Math.abs(o.asleepAt-e.asleepAt)>20*H||st(o)>st(e))continue;const oe=o.wakeAt??(isOpen(o)?Date.now():null);if(oe!=null&&o.asleepAt<end&&e.asleepAt<oe)a.push(`chevauche le sommeil de ${fmtT(o.asleepAt)} à ${fmtT(oe)}`)}}
+ }
+ if(e.type==='micro'&&e.endAt!=null&&e.endAt<e.t)a.push('retour au calme noté avant le début');
+ return a;
+}
+function dayExtra(d){
+ const s=S.settings,live=d.J>=today(),mt=s.mainMin*MIN;
+ const idx=e=>d.blocks.indexOf(e);
+ const isBed=e=>d.mi<0?(e.kind!=='rendo'||idx(e)===0):(idx(e)>=0&&idx(e)<=d.mi);
+ // faux départs du coucher, tentatives abandonnées, transferts ratés, réveils prolongés : indicateurs distincts
+ const fsBedL=d.blocks.filter((b,i)=>(d.mi<0?i<d.blocks.length-1:i<d.mi)&&b.wakeAt!=null&&d.nd[i]!=null&&d.nd[i]<s.fsMax*MIN);
+ const abBed=d.night.filter(e=>e.outcome==='abandon'&&!counted(e)&&e.kind!=='rendo');
+ const trs=d.all.filter(counted).flatMap(e=>trList(e).map(x=>Object.assign({e,ctx:!isNight(e)?'sieste':isBed(e)?'coucher':'nuit'},x)));
+ const trF=trs.filter(x=>x.fail);
+ const longW=d.wakes.filter(w=>w.dur!=null&&w.dur>=s.wakeLong*MIN&&(d.mi<0||idx(w.ep)>=d.mi));
+ // mobilisation parentale (estimée à partir des événements, sauf heure saisie)
+ const bl=d.blocks;let mob=null;
+ if(bl.length){
+  const iv=[];
+  bl.forEach((e,i)=>{const p=i?bl[i-1]:null;let st0,src='estimé';
+   if(i===0||e.kind==='coucher')st0=e.calmAt??e.accompAt??e.asleepAt;else{st0=p.interAt??p.wakeAt??e.accompAt??e.asleepAt;if(p.interAt!=null)src='saisi'}
+   const dt=durableTr(e),tl=trList(e);
+   let en=e.mobEnd??(dt?dt.t.t:tl.length?tl.at(-1).t.t:(e.releaseAt??e.asleepAt));
+   if(e.mobEnd!=null)src=src==='saisi'?'saisi':'en partie saisi';
+   if(st0==null||en==null||en<st0)return;
+   iv.push({e,s:st0,en,src,bed:isBed(e),person:e.person,relayBy:e.relayBy,relayAt:e.relayAt});
+  });
+  const nEnd=d.nightEnd??(bl.length?(bl.at(-1).wakeAt??(isOpen(bl.at(-1))?Date.now():null)):null);
+  const mic=micros().filter(m=>m.inter===1&&iv.length&&m.t>=iv[0].s&&(nEnd==null||m.t<=nEnd)).map(m=>({e:m,s:m.t,en:m.endAt!=null&&m.endAt>m.t?m.endAt:m.t,src:'saisi',micro:true}));
+  const all=iv.concat(mic),bedIv=iv.filter(x=>x.bed),wk=iv.filter(x=>!x.bed);
+  const merged=unionIv(all.map(x=>[x.s,x.en]));let free=null;
+  for(let i=0;i<merged.length;i++){const a=merged[i][1],b=i<merged.length-1?merged[i+1][0]:nEnd;if(b!=null&&b>a&&(!free||b-a>free.dur))free={from:a,to:b,dur:b-a}}
+  const byP={};for(const x of iv){const add=(p,v)=>{if(v>0){const k=p==null?'':p;byP[k]=(byP[k]||0)+v}};if(x.relayBy!=null&&x.relayAt!=null&&x.relayAt>x.s&&x.relayAt<x.en){add(x.person,x.relayAt-x.s);add(x.relayBy,x.en-x.relayAt)}else add(x.relayBy??x.person,x.en-x.s)}
+  mob={iv,bed:bedIv.length?ivLen(bedIv.map(x=>[x.s,x.en])):null,wakes:wk.map(x=>({e:x.e,s:x.s,en:x.en,dur:x.en-x.s,src:x.src})),wakeTot:ivLen(wk.map(x=>[x.s,x.en])),total:ivLen(all.map(x=>[x.s,x.en])),free,micro:mic.length,byP,est:iv.some(x=>x.src!=='saisi')};
+ }
+ // blocs de sommeil nocturne
+ const nightTr=bl.flatMap(e=>trList(e).filter(x=>x.r==='ok'&&x.after!=null).map(x=>({at:x.t.t,dur:x.after,dest:x.dest})));
+ const durAfterTr=nightTr.find(x=>x.dur>=mt)||null;
+ const inter=micros().filter(m=>m.inter===1);
+ const sg=bl.flatMap(e=>segs(e).map(z=>({e,p:z[0],a:z[1],b:z[2]})));
+ const ownBed=sg.filter(z=>(z.p==='lit'||z.p==='cododo')&&z.b-z.a>=mt&&!inter.some(m=>m.t>z.a&&m.t<z.b)).sort((x,y)=>x.a-y.a)[0]||null;
+ let soloBest=null; // plus long sommeil sans intervention : de la fin de la mobilisation au réveil ou à la prochaine intervention
+ if(mob)for(const x of mob.iv){const end=x.e.wakeAt??(isOpen(x.e)?Date.now():null);if(end==null)continue;const cut=inter.filter(m=>m.t>x.en&&m.t<end).map(m=>m.t);const b=cut.length?Math.min(...cut):end;if(b>x.en&&(!soloBest||b-x.en>soloBest.dur)){const z=segs(x.e).find(q=>q[1]<=x.en&&q[2]>x.en);soloBest={from:x.en,to:b,dur:b-x.en,place:z?z[0]:x.e.place}}}
+ // lieux de sommeil (jour + nuit)
+ const places={};for(const e of d.all.filter(counted))for(const z of segs(e)){const k=pcat(z[0]);places[k]=(places[k]||0)+(z[2]-z[1])}
+ // complétude
+ const miss=[];
+ if(live)miss.push('journée en cours');
+ if(!d.hasDay)miss.push('aucune sieste notée');
+ if(!d.hasNight)miss.push('nuit non renseignée');else if(d.nightEnd==null)miss.push('fin de nuit non renseignée');
+ for(const e of d.all.filter(counted)){const q=durQ(e);if(q==='inconnue'||q==='incomplète')miss.push(`${lab('sleepKind',e.kind).toLowerCase()} de ${fmtT(st(e))} : ${q==='inconnue'?'heure d’endormissement inconnue':'réveil non renseigné'}`)}
+ const napBad=d.napsC.some(e=>['inconnue','incomplète'].includes(durQ(e))),nightBad=d.blocks.some(e=>['inconnue','incomplète'].includes(durQ(e)));
+ const dayOK=!live&&d.hasDay&&!napBad,nightOK=d.hasNight&&d.nightEnd!=null&&!nightBad&&(d.J<today()||!isOpen(d.blocks.at(-1)));
+ return {fsBed:fsBedL.length,abandBed:abBed.length,trs,trFailN:trF.length,trFailBy:{sieste:trF.filter(x=>x.ctx==='sieste').length,coucher:trF.filter(x=>x.ctx==='coucher').length,nuit:trF.filter(x=>x.ctx==='nuit').length},trUnkN:trs.filter(x=>x.r==null).length,trDed:trs.filter(x=>x.ded).length,
+  longWakes:longW.length,mob,durAfterTr,ownBed,soloBest,places,miss,dayOK,nightOK,complete:dayOK&&nightOK};
 }
 function guessKind(t){
  const h=new Date(t).getHours()+new Date(t).getMinutes()/60;
@@ -782,11 +908,14 @@ function fieldHTML(o,id,obj,fd,k=fd.k){
    const tr=obj.transfers||[];
    return tr.map((t,i)=>`<div class="tcard"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Tentative ${i+1}</b><button class="btn sm danger" data-a="trdel" data-i="${i}" data-id="${esc(id)}">Retirer</button></div>
     ${timeRow(o,id,obj,{l:'Heure du transfert',est:1},`transfers.${i}.t`)}
+    ${(()=>{const x=trList(obj).find(z=>z.t===t);if(!x)return '';const b=[x.delay!=null?fmtD(x.delay)+' après l’endormissement':'',x.from?'depuis : '+lab('place',x.from).toLowerCase():'',x.after!=null?'sommeil obtenu : '+fmtD(x.after):'',x.ded?'résultat déduit : '+lab('tres',x.r).toLowerCase():''].filter(Boolean);return b.length?`<p class="sub" style="margin:-4px 2px 10px">${esc(b.join(' · '))}</p>`:''})()}
+    ${fieldHTML(o,id,obj,{t:'one',o:'dest',l:'Vers'},`transfers.${i}.dest`)}
     ${fieldHTML(o,id,obj,{t:'one',o:'tres',l:'Résultat'},`transfers.${i}.res`)}
     ${t.res==='diff'?timeRow(o,id,obj,{l:'Heure du réveil'},`transfers.${i}.wakeAt`):''}
-    ${t.res==='back'?fieldHTML(o,id,obj,{t:'one',o:'resume',l:'Rendormie avec (facultatif)'},`transfers.${i}.how`)+'<p class="sub" style="margin:-4px 0 10px">Le sommeil continue, mais ce transfert raté compte comme un faux départ. Notez une nouvelle tentative quand vous réessayez.</p>':''}
+    ${t.res==='back'||t.res==='imm'||t.res==='diff'?fieldHTML(o,id,obj,{t:'one',o:'resume',l:'Rendormie avec (facultatif)'},`transfers.${i}.how`):''}${t.res==='back'?'<p class="sub" style="margin:-4px 0 10px">Le sommeil continue, mais ce transfert est compté comme raté. Notez une nouvelle tentative quand vous réessayez.</p>':''}
     ${t.res==='imm'||(t.res==='diff'&&t.wakeAt!=null)?`<p class="trfail">Transfert raté : le sommeil s’arrête à ${fmtT(t.res==='imm'?t.t:t.wakeAt)}.</p><button class="btn wide pri" style="margin-bottom:10px" data-a="resleep" data-id="${esc(id)}">Elle se rendort → nouveau sommeil</button>`:''}
     ${fieldHTML(o,id,obj,{t:'one',o:'yn',n:1,l:'Intervention nécessaire'},`transfers.${i}.inter`)}</div>`).join('')+`<button class="btn wide" data-a="tradd" data-id="${esc(id)}">+ Tentative de transfert</button>${tr.length?'':'<p class="sub">Plusieurs tentatives peuvent être notées pour un même endormissement.</p>'}`}
+  case 'info':{const t=fd.f(obj);return t?`<p class="sub" style="margin:-4px 2px 12px">${esc(t)}</p>`:''}
   case 'feedbtn':return `<div class="fld"><button class="btn wide" data-a="nightfeed" data-id="${esc(id)}">+ ${FW(0)} pendant ce réveil</button></div>`;
  }
  return '';
@@ -828,13 +957,13 @@ function renderSheet(reset){
  if(e.type==='sleep'){
   $('#shT').textContent=lab('sleepKind',e.kind)+' · '+dayLabel(dkey(st(e)));
   const c=epCalc(e);
-  const cs=[['Durée du sommeil',c.dur!=null?fmtD(c.dur):(c.live!=null?fmtD(c.live)+' (en cours)':null)],[isNight(e)&&e.kind==='rendo'?'Éveil avant':'Temps d’éveil avant',c.ww!=null?fmtD(c.ww):null],['Éveil avant accompagnement',c.wwA!=null?fmtD(c.wwA):null],['Fatigue → accompagnement',c.tiredToAcc!=null?fmtD(c.tiredToAcc):null],['Durée d’endormissement',c.endo!=null?fmtD(c.endo):null],['Endormie → 1er transfert',c.toTr!=null?fmtD(c.toTr):null],['Sommeil après transfert',c.afterTr!=null?fmtD(c.afterTr):null]].filter(x=>x[1]);
+  const cs=[['Durée du sommeil',c.dur!=null?fmtD(c.dur):(c.live!=null?fmtD(c.live)+' (en cours)':null)],[isNight(e)&&e.kind==='rendo'?'Éveil avant':'Temps d’éveil avant',c.ww!=null?fmtD(c.ww):null],['Éveil avant accompagnement',c.wwA!=null?fmtD(c.wwA):null],['Fatigue → accompagnement',c.tiredToAcc!=null?fmtD(c.tiredToAcc):null],['Transition calme',c.calm!=null?fmtD(c.calm):null],['Durée d’endormissement',c.endo!=null?fmtD(c.endo):null],['Endormie → 1er transfert',c.toTr!=null?fmtD(c.toTr):null],['Endormie → transfert durable',c.asleepToDurable!=null?fmtD(c.asleepToDurable):null],['Début du coucher → transfert durable',c.toDurable!=null?fmtD(c.toDurable):null],['Sommeil après transfert',c.afterTr!=null?fmtD(c.afterTr):null],['Durée',c.q!=='exacte'?c.q:null]].filter(x=>x[1]);
   const secs=F.sleep;if(!STEP[ed.sec])ed.sec='endo';
   $('#shS').innerHTML=`<div class="steps">${secs.map(x=>`<button class="step${x.id===ed.sec?' on':''}${secSummary(e,x)?' done':''}" data-a="sec" data-v="${x.id}">${STEP[x.id]}</button>`).join('')}</div>`;
   if(cs.length)h+=`<div class="calcl">${cs.map(([k,v])=>`${k} <b>${v}</b>`).join(' · ')}</div>`;
   if(!e.kind)h+=`<p class="warn">Choisissez le type de sommeil.</p>`;
   for(const sec of secs){
-   const fs=sec.f.filter(f=>!(f.night&&!isNight(e))&&!(f.day&&isNight(e))&&!(f.legacy&&e[f.k]==null));
+   const fs=sec.f.filter(f=>!(f.night&&!isNight(e))&&!(f.day&&isNight(e))&&!(f.legacy&&e[f.k]==null)&&(!f.show||f.show(e)));
    h+=`<section class="fsec" id="sec-${sec.id}" data-sec="${sec.id}"><h3 class="fsh">${sec.id==='wake'&&isNight(e)?'Réveil (nocturne ou du matin)':sec.s}${secSummary(e,sec)?`<small>${esc(secSummary(e,sec))}</small>`:''}</h3>`;
    h+=(sec.id==='fatigue'?tiredNote(e):'')+fs.map(f=>fieldHTML('ev',e.id,e,f)).join('')+'</section>';
   }
@@ -913,6 +1042,8 @@ function itemsOf(J){
  return it.sort((a,b)=>tOf(b)-tOf(a));
 }
 const tOf=e=>e.type==='sleep'?st(e):e.t;
+function microTxt(m){const e=epAt(m.t);return [e?fmtD(m.t-e.asleepAt)+' après l’endormissement':'',labs('microBehav',m.behav).toLowerCase(),m.eyes?lab('eyes3',m.eyes).toLowerCase():'',m.inter===1?'intervention'+(m.interType?' ('+lab('interType',m.interType).toLowerCase()+')':''):m.inter===0?'sans intervention':'',m.endAt!=null?'calme à '+fmtT(m.endAt):'',m.out?lab('microOut',m.out).toLowerCase():'',m.notes||''].filter(Boolean).join(' · ')}
+function trTxt(x){const t=x.t;return 'transfert '+fmtT(t.t)+(x.dest?' vers '+lab('dest',x.dest).toLowerCase():'')+(({ok:' réussi',back:' raté, rendormie aussitôt',imm:' raté, réveil immédiat',diff:' raté, réveil différé'+(t.wakeAt?' à '+fmtT(t.wakeAt):'')})[x.r]||' (résultat inconnu)')+(x.ded?' (déduit)':'')+(t.how&&x.fail?' ('+lab('resume',t.how).toLowerCase()+')':'')+(x.r==='ok'&&x.after!=null?', '+fmtD(x.after)+' de sommeil':'')}
 function epText(e){
  const p=[];const c=epCalc(e);
  if(e.tiredAt!=null)p.push('fatigue '+fmtT(e.tiredAt)+(e.signs&&e.signs.length?' ('+labs('signs',e.signs).toLowerCase()+')':''));
@@ -921,7 +1052,7 @@ function epText(e){
  if(e.asleepAt!=null)p.push('endormie '+(e.asleepAtEst?'≈':'')+fmtT(e.asleepAt));else if(e.asleepAtUnk)p.push('endormissement : heure inconnue');
  if(e.diff)p.push('difficulté '+e.diff+'/5');
  if(e.place)p.push(lab('place',e.place).toLowerCase());
- (e.transfers||[]).forEach(t=>p.push('transfert '+fmtT(t.t)+({ok:' réussi',back:' raté, rendormie aussitôt'+(t.how?' ('+lab('resume',t.how).toLowerCase()+')':''),imm:' raté, réveil immédiat',diff:' raté, réveil différé'+(t.wakeAt?' à '+fmtT(t.wakeAt):'')})[t.res]||''));
+ trList(e).forEach(x=>p.push(trTxt(x)));
  if(e.suite)p.unshift('reprise après transfert raté');
  if(e.wakeAt!=null)p.push('réveil '+(e.wakeAtEst?'≈':'')+fmtT(e.wakeAt));
  return p.join(' · ');
@@ -930,10 +1061,10 @@ function itemHTML(e){
  if(e.type==='feed')return `<li data-a="edit" data-id="${esc(e.id)}"><span class="t">${fmtT(e.t)}</span><div><div class="ti"><span class="dot d-feed"></span>${feedName(e)}${feedShort(e)?' · '+esc(feedShort(e)):''}</div><div class="tx">${[e.ctx?lab('feedCtx',e.ctx):'',e.notes?esc(e.notes):''].filter(Boolean).join(' · ')}</div></div></li>`;
  if(e.type==='tired')return `<li data-a="edit" data-id="${esc(e.id)}"><span class="t">${fmtT(e.t)}</span><div><div class="ti"><span class="dot d-micro"></span>Signes de fatigue</div><div class="tx">${esc([labs('signs',e.signs),e.notes].filter(Boolean).join(' · '))}</div></div></li>`;
  if(e.type==='ritual')return `<li data-a="edit" data-id="${esc(e.id)}"><span class="t">${fmtT(e.t)}</span><div><div class="ti"><span class="dot d-rit"></span>${esc(e.kinds&&e.kinds.length?labs('ritual',e.kinds):'Rituel')}</div><div class="tx">${esc([e.person!=null?'avec '+lab('person',e.person):'',e.notes].filter(Boolean).join(' · '))}</div></div></li>`;
- if(e.type==='micro')return `<li data-a="edit" data-id="${esc(e.id)}"><span class="t">${fmtT(e.t)}</span><div><div class="ti"><span class="dot d-x"></span>${esc(lab('micro',e.kind)||'Agitation')}</div><div class="tx">${e.inter===1?'intervention':e.inter===0?'sans intervention':''}${e.notes?' · '+esc(e.notes):''}</div></div></li>`;
+ if(e.type==='micro')return `<li data-a="edit" data-id="${esc(e.id)}"><span class="t">${fmtT(e.t)}</span><div><div class="ti"><span class="dot d-x"></span>${esc(lab('micro',e.kind)||'Agitation')}</div><div class="tx">${esc(microTxt(e))}</div>${anomalies(e).map(a=>`<div class="warn">À vérifier : ${esc(a)}</div>`).join('')}</div></li>`;
  const c=epCalc(e),open=isOpen(e);
  const fe=e.wakeFromTr?e.wakeAt:null;
- const w=(!open&&e.wakeAt==null&&e.outcome!=='abandon'?'<div class="warn">Réveil non renseigné</div>':'')+(fe!=null?`<div class="warn">Transfert raté : réveil à ${fmtT(fe)}</div>`:'');
+ const w=(!open&&e.wakeAt==null&&e.outcome!=='abandon'?'<div class="warn">Réveil non renseigné</div>':'')+(fe!=null?`<div class="warn">Transfert raté : réveil à ${fmtT(fe)}</div>`:'')+anomalies(e).map(a=>`<div class="warn">À vérifier : ${esc(a)}</div>`).join('');
  const d=c.dur!=null?' · '+fmtD(c.dur):(open&&c.live!=null?' · en cours, '+fmtD(c.live):'');
  return `<li data-a="edit" data-id="${esc(e.id)}"><span class="t">${fmtT(st(e))}</span><div><div class="ti"><span class="dot d-${e.kind||'sieste'}"></span>${lab('sleepKind',e.kind)||'Sommeil'}${e.outcome==='abandon'?' · tentative abandonnée':''}${d}</div><div class="tx">${esc(epText(e))}${c.ww!=null&&e.kind!=='rendo'?' · éveil avant : '+fmtD(c.ww):''}</div>${w}</div></li>`;
 }
@@ -943,25 +1074,37 @@ function chrono(J){const it=itemsOf(J);return it.length?`<ul class="tl">${it.map
 function dayKV(ds){
  const s=S.settings,live=ds.J===today();
  const rows=[
+  ['Journée',ds.complete?'complète':'incomplète'+(ds.miss.length?' ('+ds.miss.join(', ')+')':'')],
   ['Siestes',ds.napN?ds.napN+' · '+fmtD(ds.napTotal)+(ds.napUnknown?` (+${ds.napUnknown} durée inconnue)`:''):'—'],
   ['Temps d’éveil',ds.wws.filter(w=>w.ww!=null).map(w=>fmtD(w.ww)).join(', ')||'—'],
   ['Difficulté moyenne',ds.diffs.length?r1(avg(ds.diffs))+' / 5':'—'],
-  ['Transferts réussis',ds.trN?ds.trOk+' / '+ds.trN:'—'],
+  ['Transferts',ds.trN?`${ds.trOk} réussi${ds.trOk>1?'s':''} · ${ds.trFailN} raté${ds.trFailN>1?'s':''}${ds.trUnkN?' · '+ds.trUnkN+' inconnu'+(ds.trUnkN>1?'s':''):''} (sur ${ds.trN})`:'—'],
+  ['Transferts ratés',ds.trFailN?[ds.trFailBy.sieste?ds.trFailBy.sieste+' en sieste':'',ds.trFailBy.coucher?ds.trFailBy.coucher+' au coucher':'',ds.trFailBy.nuit?ds.trFailBy.nuit+' la nuit':''].filter(Boolean).join(' · '):'—'],
   ['Début du coucher',ds.bedStart!=null?fmtT(ds.bedStart):'—'],
   ['Endormissement du soir',ds.firstAsleep!=null?fmtT(ds.firstAsleep):'—'],
   ['1er sommeil dans le lit',ds.firstBed!=null?fmtT(ds.firstBed):'—'],
   ['Début du bloc principal',ds.mainStart!=null?fmtT(ds.mainStart):'—'],
   ['Bloc principal',ds.mainDur!=null?fmtD(ds.mainDur):'—'],
-  ['Faux départs du soir',ds.hasNight||ds.fsCount?ds.fsCount+(ds.fsTr?` (dont ${ds.fsTr} transfert${ds.fsTr>1?'s':''} raté${ds.fsTr>1?'s':''})`:''):'—'],
-  ['Faux départs en sieste',ds.napFs?ds.napFs+' (transfert raté)':'—'],
+  ['Faux départs du coucher',ds.hasNight?String(ds.fsBed):'—'],
+  ['Tentatives de coucher abandonnées',ds.abandBed?String(ds.abandBed):'—'],
+  ['1er bloc durable après transfert',ds.durAfterTr?fmtD(ds.durAfterTr.dur)+' dès '+fmtT(ds.durAfterTr.at):'—'],
+  ['1er bloc durable dans son lit',ds.ownBed?fmtD(ds.ownBed.b-ds.ownBed.a)+' dès '+fmtT(ds.ownBed.a)+' ('+PCAT_L[pcat(ds.ownBed.p)].toLowerCase()+')':'—'],
+  ['Plus long sommeil sans intervention',ds.soloBest?fmtD(ds.soloBest.dur)+' ('+PCAT_L[pcat(ds.soloBest.place)].toLowerCase()+')':'—'],
   ['Éveils nocturnes',ds.hasNight?ds.wakes.length+(ds.wakes.length?' · '+fmtD(sum(ds.wakes.map(w=>w.dur)))+' éveillée':''):'—'],
+  ['Réveils prolongés (≥ '+s.wakeLong+' min)',ds.hasNight?String(ds.longWakes):'—'],
+  ['Mobilisation au coucher',ds.mob&&ds.mob.bed!=null?fmtD(ds.mob.bed)+(ds.mob.est?' (estimée)':''):'—'],
+  ['Mobilisation pendant les réveils',ds.mob&&ds.mob.wakes.length?fmtD(ds.mob.wakeTot)+' · '+ds.mob.wakes.map(w=>fmtT(w.s)+' → '+fmtT(w.en)+' ('+fmtD(w.dur)+')').join(', '):'—'],
+  ['Mobilisation parentale totale',ds.mob?fmtD(ds.mob.total)+(ds.mob.micro?' (dont '+ds.mob.micro+' intervention'+(ds.mob.micro>1?'s':'')+' sur micro-réveil)':''):'—'],
+  ['Plus longue période sans intervention',ds.mob&&ds.mob.free?fmtD(ds.mob.free.dur)+' ('+fmtT(ds.mob.free.from)+' → '+fmtT(ds.mob.free.to)+')':'—'],
   ['Micro-réveils / agitations',ds.micro?String(ds.micro):'—'],
   ['Fin de nuit',ds.nightEnd!=null?fmtT(ds.nightEnd):'—'],
   ['Sommeil nocturne',ds.hasNight?fmtD(ds.nightTotal)+(ds.nightUnknown?' (+ bloc inconnu)':''):'—'],
   ['Total 24 h',ds.hasDay||ds.hasNight?fmtD(ds.napTotal+ds.nightTotal):'—'],
-  [FW(2)+' jour / nuit',ds.feedsDay+' / '+ds.feedsNight],...(ds.feedMl?[['Biberons bus',ds.feedMl+' ml']]:[])
+  ['Lieux de sommeil',PCAT.filter(k=>ds.places[k]).map(k=>PCAT_L[k].toLowerCase()+' '+fmtD(ds.places[k])).join(' · ')||'—'],
+  [FW(2)+' jour / nuit',ds.feedsDay+' / '+ds.feedsNight],...(ds.feedMl?[['Biberons bus',ds.feedMl+' ml']]:[]),
+  ['Ancien indicateur « faux départs »',ds.hasNight?String(ds.fsCount):'—']
  ];
- return `<dl class="kv">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${live?'<p class="note">Journée en cours : les durées en cours sont incluses jusqu’à maintenant.</p>':''}`;
+ return `<dl class="kv">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${live?'<p class="note">Journée en cours : les durées en cours sont incluses jusqu’à maintenant.</p>':''}${ds.mob?'<p class="note">Mobilisation parentale estimée à partir des heures notées (réveil, endormissement, transfert durable), sauf si « Parent libéré à » est renseigné. Une période sans intervention n’est pas forcément du sommeil pour le parent.</p>':''}`;
 }
 function ctxCard(J,open){
  const c=S.days[J]||{};const n=(c.tags||[]).length+(c.mood?1:0)+(c.momFatigue?1:0)+(c.notes?1:0);
@@ -980,7 +1123,7 @@ function vToday(){
  hero+=`</div>${s.e?`<button class="btn sm" data-a="edit" data-id="${esc(s.e.id)}">Compléter ${s.k==='sleep'?'ce sommeil':'cet endormissement'}</button>`:''}</section>`;
  const lfAgo=lf?fmtD(now-lf.t):null;
  const KV=(k,sub,v,at)=>`<div class="lrow kvr"${at||''}><span class="lt">${k}${sub?`<small>${sub}</small>`:''}</span><span class="lv">${v}</span>${at?ic('chev'):''}</div>`;
- const resume=`<div class="grp">${KV(FW(3),lf?'il y a '+lfAgo:'',lf?fmtT(lf.t)+(feedShort(lf)?' · '+esc(feedShort(lf)):''):'—',lf?` data-a="edit" data-id="${esc(lf.id)}"`:'')}${KV('Siestes',ds.napUnknown?ds.napUnknown+' durée inconnue':'',ds.napN+(ds.napN?' · '+fmtD(ds.napTotal):''))}${KV('Nuit dernière',pv.hasNight?pv.wakes.length+' éveil'+(pv.wakes.length>1?'s':'')+' · '+pv.fsCount+' faux départ'+(pv.fsCount>1?'s':'')+(pv.fsTr?' dont '+pv.fsTr+' transfert'+(pv.fsTr>1?'s':'')+' raté'+(pv.fsTr>1?'s':''):''):'',pv.hasNight?fmtD(pv.nightTotal):'—')}${KV(FW(2),ds.feedsDay+' jour · '+ds.feedsNight+' nuit'+(ds.feedMl?' · '+ds.feedMl+' ml':''),String(ds.feedsDay+ds.feedsNight))}</div>`;
+ const resume=`<div class="grp">${KV(FW(3),lf?'il y a '+lfAgo:'',lf?fmtT(lf.t)+(feedShort(lf)?' · '+esc(feedShort(lf)):''):'—',lf?` data-a="edit" data-id="${esc(lf.id)}"`:'')}${KV('Siestes',ds.napUnknown?ds.napUnknown+' durée inconnue':'',ds.napN+(ds.napN?' · '+fmtD(ds.napTotal):''))}${KV('Nuit dernière',pv.hasNight?pv.wakes.length+' éveil'+(pv.wakes.length>1?'s':'')+' · '+pv.fsBed+' faux départ'+(pv.fsBed>1?'s':'')+' · '+pv.trFailN+' transfert'+(pv.trFailN>1?'s':'')+' raté'+(pv.trFailN>1?'s':''):'',pv.hasNight?fmtD(pv.nightTotal):'—')}${pv.mob?KV('Mobilisation parentale',(pv.mob.wakes.length?pv.mob.wakes.length+' réveil'+(pv.mob.wakes.length>1?'s':'')+' · ':'')+(pv.mob.free?'plus longue pause '+fmtD(pv.mob.free.dur):''),fmtD(pv.mob.total)):''}${KV(FW(2),ds.feedsDay+' jour · '+ds.feedsNight+' nuit'+(ds.feedMl?' · '+ds.feedMl+' ml':''),String(ds.feedsDay+ds.feedsNight))}</div>`;
  const acts=[['feed',FW(1)],['tired','Signes de fatigue'],['accomp','Début d’endormissement'],['asleep','Bébé endormie'],['transfer','Transfert dans le lit'],['wake','Réveil'],['ritual','Rituel ou habitude (bain…)']];
  if(s.k==='sleep')acts.push(['micro','Micro-réveil ou agitation']);
  const tw=tiredSinceWake();
@@ -1248,6 +1391,7 @@ const proContactCard=()=>{const s=S.settings;return `<div class="card" id="proca
  ${proHas()?`<button class="btn pri wide" data-a="procontact">Contacter ${esc(proLbl())}</button>`:''}</div>`};
 
 /* ============ Vue Historique ============ */
+function checkCard(J){const it=itemsOf(J).map(e=>[e,anomalies(e)]).filter(x=>x[1].length);if(!it.length)return '';return `<div class="card"><h2>À vérifier</h2>${it.map(([e,a])=>`<p class="warn" style="margin:0 0 8px" data-a="edit" data-id="${esc(e.id)}">${fmtT(tOf(e))} · ${esc(e.type==='sleep'?lab('sleepKind',e.kind):e.type==='micro'?'Micro-réveil':e.type)} : ${esc(a.join(' ; '))}</p>`).join('')}<p class="note">Les horaires saisis ne sont jamais modifiés automatiquement. Touchez une ligne pour corriger.</p></div>`}
 function dataDays(){const set=new Set();for(const e of S.events)set.add(evKey(e).k);for(const k in S.days)set.add(k);return [...set].sort().reverse()}
 function vHist(){
  if(histSel){
@@ -1256,12 +1400,12 @@ function vHist(){
   return `<div class="sticky"><div class="row" style="justify-content:space-between"><button class="btn sm" data-a="hback">‹ Historique</button><div class="row"><button class="btn sm" data-a="hgo" data-d="-1" aria-label="Jour précédent">‹ Veille</button><button class="btn sm" data-a="hgo" data-d="1" aria-label="Jour suivant"${J>=T?' disabled':''}>Lendemain ›</button></div></div>
   <div class="dstrip" id="dstrip">${strip.map(k=>{const d=kdate(k);return `<button class="dchip${k===J?' on':''}${has.has(k)?' has':''}" data-a="hsel" data-j="${k}">${d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}<b>${d.getDate()}</b><i></i></button>`}).join('')}</div></div>
   <h1>${dayLong(J)}</h1><div class="sub" style="margin:0 2px 12px">Journée et nuit suivante · glissez pour changer de jour</div>
-  <div class="card">${frise(J)}${legendH()}</div><div class="card"><h2>Résumé</h2>${dayKV(ds)}</div>
+  <div class="card">${frise(J)}${legendH()}</div>${checkCard(J)}<div class="card"><h2>Résumé</h2>${dayKV(ds)}<button class="btn wide" style="margin-top:12px" data-a="copynotes" data-j="${J}">Copier cette journée pour Notes</button></div>
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Chronologie</h2><button class="btn sm" data-a="add" data-j="${J}">+ Ajouter</button></div>${chrono(J)}</div>${ctxCard(J,true)}`;
  }
  const ks=dataDays();
  if(!ks.length)return `<h1>Historique</h1><div class="card"><p class="empty-s">Les journées enregistrées apparaîtront ici.</p></div>`;
- return `<div class="top"><div><h1>Historique</h1><div class="sub">${ks.length} journée${ks.length>1?'s':''} · touchez une journée pour la consulter ou la corriger</div></div></div>${ks.map(J=>{const ds=dayStats(J);return `<div class="card" data-a="hsel" data-j="${J}" style="cursor:pointer"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${dayLabel(J)}</b><span class="sub">${[ds.hasDay?ds.napN+' sieste'+(ds.napN>1?'s':'')+' · '+fmtD(ds.napTotal):'',ds.hasNight?'nuit '+fmtD(ds.nightTotal):''].filter(Boolean).join(' · ')}</span></div>${frise(J)}<div class="sub" style="margin-top:6px">${[ds.hasNight?ds.wakes.length+' éveil(s) · '+ds.fsCount+' faux départ(s)':'',ds.diffs.length?'difficulté '+r1(avg(ds.diffs))+'/5':'',(ds.ctx.tags||[]).map(t=>lab('ctxTags',t)).join(', ')].filter(Boolean).map(esc).join(' · ')}</div></div>`}).join('')}`;
+ return `<div class="top"><div><h1>Historique</h1><div class="sub">${ks.length} journée${ks.length>1?'s':''} · touchez une journée pour la consulter ou la corriger</div></div></div>${ks.map(J=>{const ds=dayStats(J);return `<div class="card" data-a="hsel" data-j="${J}" style="cursor:pointer"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${dayLabel(J)}</b><span class="sub">${[ds.hasDay?ds.napN+' sieste'+(ds.napN>1?'s':'')+' · '+fmtD(ds.napTotal):'',ds.hasNight?'nuit '+fmtD(ds.nightTotal):''].filter(Boolean).join(' · ')}</span></div>${frise(J)}<div class="sub" style="margin-top:6px">${[ds.complete||ds.J>=today()?'':'incomplète',ds.hasNight?ds.wakes.length+' éveil(s) · '+ds.fsBed+' faux départ(s) du coucher · '+ds.trFailN+' transfert(s) raté(s)':'',ds.mob?'mobilisation '+fmtD(ds.mob.total):'',ds.diffs.length?'difficulté '+r1(avg(ds.diffs))+'/5':'',(ds.ctx.tags||[]).map(t=>lab('ctxTags',t)).join(', ')].filter(Boolean).map(esc).join(' · ')}</div></div>`}).join('')}`;
 }
 
 /* ============ Statistiques ============ */
@@ -1270,26 +1414,91 @@ function rangeKeys(){
  if(P.mode==='custom'&&P.from&&P.to){a=P.from<P.to?P.from:P.to;b=P.from<P.to?P.to:P.from}else{const n=P.mode==='custom'?7:P.mode;b=L;a=addDays(L,-(n-1))}
  const ks=[];for(let k=a;k<=b&&ks.length<400;k=addDays(k,1))ks.push(k);return ks;
 }
+const med=a=>{const v=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!v.length)return null;const m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2};
 function periodStats(keys){
  const L=today(),full=keys.length>1?keys.filter(k=>k!==L):keys;
- const ds=full.map(dayStats);
+ const ds0=full.map(dayStats),inc=!!S.settings.inclPartial;
+ const dD=ds0.filter(d=>inc?d.hasDay:d.dayOK),dN=ds0.filter(d=>inc?d.hasNight:d.nightOK),dC=ds0.filter(d=>inc?(d.hasDay&&d.hasNight):d.complete);
+ const ds=ds0;
  const eps=ds.flatMap(d=>d.calcs);
  const tr=ds.reduce((a,d)=>[a[0]+d.trOk,a[1]+d.trN],[0,0]);
  return {ds,eps,
-  day:avg(ds.map(d=>d.hasDay?d.napTotal:null)),night:avg(ds.map(d=>d.hasNight?d.nightTotal:null)),
-  tot:avg(ds.map(d=>d.hasDay&&d.hasNight?d.napTotal+d.nightTotal:null)),
-  naps:avg(ds.map(d=>d.hasDay?d.napN:null)),
+  dD,dN,dC,nD:dD.length,nN:dN.length,nC:dC.length,nInc:ds0.filter(d=>(d.hasDay||d.hasNight)&&!d.complete).length,
+  day:avg(dD.map(d=>d.napTotal)),night:avg(dN.map(d=>d.nightTotal)),
+  tot:avg(dC.map(d=>d.napTotal+d.nightTotal)),
+  naps:avg(dD.map(d=>d.napN)),
   ww:avg(ds.flatMap(d=>d.wws.map(w=>w.ww))),
   diff:avg(ds.flatMap(d=>d.diffs)),
-  main:avg(ds.map(d=>d.mainDur)),
-  fs:avg(ds.map(d=>d.hasNight?d.fsCount:null)),
-  wakes:avg(ds.map(d=>d.hasNight?d.wakes.length:null)),
+  main:avg(dN.map(d=>d.mainDur)),
+  fs:avg(dN.map(d=>d.fsCount)),fsBed:avg(dN.map(d=>d.fsBed)),abandBed:sum(dN.map(d=>d.abandBed)),
+  trFailN:avg(dN.map(d=>d.trFailBy.coucher+d.trFailBy.nuit)),longWakes:avg(dN.map(d=>d.longWakes)),
+  mobTot:avg(dN.map(d=>d.mob?d.mob.total:null)),mobBed:avg(dN.map(d=>d.mob?d.mob.bed:null)),mobWake:avg(dN.flatMap(d=>d.mob?d.mob.wakes.map(w=>w.dur):[])),mobWakeN:sum(dN.map(d=>d.mob?d.mob.wakes.length:0)),mobFree:avg(dN.map(d=>d.mob&&d.mob.free?d.mob.free.dur:null)),
+  durAfterTr:avg(dN.map(d=>d.durAfterTr?d.durAfterTr.dur:null)),durAfterTrN:dN.filter(d=>d.durAfterTr).length,ownBed:avg(dN.map(d=>d.ownBed?d.ownBed.b-d.ownBed.a:null)),ownBedN:dN.filter(d=>d.ownBed).length,solo:avg(dN.map(d=>d.soloBest?d.soloBest.dur:null)),
+  wakes:avg(dN.map(d=>d.wakes.length)),
   wakeDur:avg(ds.flatMap(d=>d.wakes.map(w=>w.dur))),
   endo:avg(eps.map(([,c])=>c.endo)),
-  tr,feedsD:avg(ds.map(d=>d.hasDay||d.feedsDay?d.feedsDay:null)),feedsN:avg(ds.map(d=>d.hasNight?d.feedsNight:null)),
-  nDays:ds.filter(d=>d.hasDay||d.hasNight).length,excludedToday:full.length!==keys.length
+  tr,feedsD:avg(dD.map(d=>d.feedsDay)),feedsN:avg(dN.map(d=>d.feedsNight)),
+  nDays:ds.filter(d=>d.hasDay||d.hasNight).length,excludedToday:full.length!==keys.length,
+  T:trStats(ds),Pl:placeStats(ds),Mi:microStats(full),Np:napStats(ds),En:endoStats(eps),Me:methodStats(eps)
  };
 }
+function trStats(ds){
+ const a=ds.flatMap(d=>d.trs),known=a.filter(x=>x.r!=null);
+ const rate=sel=>{const k=sel.filter(x=>x.r!=null);return k.length?{p:k.filter(x=>x.r==='ok').length/k.length,n:k.length}:{p:null,n:0}};
+ const eps=ds.flatMap(d=>d.all.filter(counted));const tries=eps.map(e=>{const dt=durableTr(e);return dt?dt.i+1:null}).filter(x=>x!=null);
+ return {n:a.length,ok:a.filter(x=>x.r==='ok').length,fail:a.filter(x=>x.fail).length,back:a.filter(x=>x.r==='back').length,imm:a.filter(x=>x.r==='imm').length,diff:a.filter(x=>x.r==='diff').length,unk:a.filter(x=>x.r==null).length,ded:a.filter(x=>x.ded).length,
+  rate:known.length?known.filter(x=>x.r==='ok').length/known.length:null,nKnown:known.length,
+  byCtx:['sieste','coucher','nuit'].map(c=>{const sel=a.filter(x=>x.ctx===c);return [c,sel.length,sel.filter(x=>x.fail).length,rate(sel)]}),
+  byDest:[...O.dest,['?','Destination non précisée']].map(([k,l])=>{const sel=a.filter(x=>(x.dest||'?')===k);return [l,rate(sel)]}).filter(x=>x[1].n),
+  byDelay:[[0,10,'< 10 min'],[10,20,'10 – 20 min'],[20,30,'20 – 30 min'],[30,45,'30 – 45 min'],[45,1e9,'45 min et plus']].map(([x,y,l])=>[l,rate(a.filter(z=>z.delay!=null&&z.delay>=x*MIN&&z.delay<y*MIN))]),
+  afterOk:avg(a.filter(x=>x.r==='ok').map(x=>x.after)),afterOkN:a.filter(x=>x.r==='ok'&&x.after!=null).length,tries:avg(tries),triesN:tries.length};
+}
+function placeStats(ds){const tot={},seg={};for(const d of ds)for(const e of d.all.filter(counted))for(const z of segs(e)){const k=pcat(z[0]);tot[k]=(tot[k]||0)+(z[2]-z[1]);(seg[k]=seg[k]||[]).push(z[2]-z[1])}
+ const nd=ds.filter(d=>d.hasDay||d.hasNight).length||1;return {rows:PCAT.filter(k=>tot[k]).map(k=>[PCAT_L[k],tot[k]/nd,seg[k].length,avg(seg[k])]),nd}}
+function microStats(keys){
+ const set=new Set(keys),ms=micros().filter(m=>set.has(evKey(m).k)).map(m=>{const e=epAt(m.t);return {m,since:e?m.t-e.asleepAt:null}});
+ const outK=ms.filter(x=>x.m.out==='reveil'||x.m.out==='poursuivi'),interK=ms.filter(x=>x.m.inter===0||x.m.inter===1);
+ const beh={};ms.filter(x=>x.m.out==='reveil').forEach(x=>(x.m.behav||[]).forEach(b=>beh[b]=(beh[b]||0)+1));
+ return {n:ms.length,le5:ms.filter(x=>x.since!=null&&x.since<=5*MIN).length,le10:ms.filter(x=>x.since!=null&&x.since<=10*MIN).length,later:ms.filter(x=>x.since!=null&&x.since>10*MIN).length,unkSince:ms.filter(x=>x.since==null).length,
+  wakeP:outK.length?outK.filter(x=>x.m.out==='reveil').length/outK.length:null,outN:outK.length,
+  calmP:interK.length?interK.filter(x=>x.m.inter===0&&x.m.out!=='reveil').length/interK.length:null,interN:interK.length,
+  beh:Object.entries(beh).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[lab('microBehav',k),v]),behN:ms.filter(x=>x.m.out==='reveil').length};
+}
+function napStats(ds){
+ const naps=ds.flatMap(d=>d.naps),att=naps.filter(e=>!counted(e));
+ const ok=naps.filter(counted),du=ok.map(liveDur).filter(x=>x!=null);
+ const kind=e=>e.extended===1?'Prolongée avec accompagnement':(e.wakeFromTr||e.napEnd==='transfert')?'Interrompue lors d’un transfert':e.napEnd==='ext'?'Interrompue par un événement extérieur':e.napEnd==='provo'?'Réveillée volontairement':(e.napEnd==='spont'||e.wakeType==='spont')?'Terminée spontanément':'Fin non précisée';
+ const kinds={};ok.forEach(e=>{const k=kind(e);kinds[k]=(kinds[k]||0)+1});
+ return {n:ok.length,att:att.length,micro:du.filter(x=>x<10*MIN).length,kinds:Object.entries(kinds),
+  buckets:[[0,10,'Moins de 10 min'],[10,30,'10 à 29 min'],[30,46,'30 à 45 min'],[46,61,'46 à 60 min'],[61,1e9,'Plus de 60 min']].map(([a,b,l])=>[l,du.filter(x=>x>=a*MIN&&x<b*MIN).length]),nDur:du.length,unk:ok.length-du.length};
+}
+function endoStats(eps){const g=k=>{const v=eps.map(([,c])=>c[k]).filter(x=>x!=null);return [avg(v),v.length]};
+ return [['Premiers signes de fatigue → accompagnement',...g('tiredToAcc')],['Transition calme',...g('calm')],['Accompagnement → endormissement',...g('endo')],['Endormissement → 1er transfert',...g('toTr')],['Endormissement → transfert durable',...g('asleepToDurable')],['Début du coucher → transfert durable',...g('toDurable')]]}
+function methodStats(eps){
+ return O.methods.map(([c,l])=>{const sel=eps.filter(([e])=>(e.methods||[]).at(-1)===c);if(!sel.length)return null;const en=sel.map(([,x])=>x.endo);
+  return {l,n:sel.length,endo:avg(en),endoMed:med(en),nEndo:en.filter(x=>x!=null).length,diff:avg(sel.map(([e])=>e.diff)),ab:sel.filter(([e])=>e.outcome==='abandon').length,sleep:avg(sel.map(([,x])=>x.sleep)),micro:sum(sel.map(([e])=>microIn(e).length)),ext:sel.filter(([e])=>e.extended===1).length}}).filter(Boolean);
+}
+function scatter(pts,xl,yl,fx,fy,miss){
+ if(pts.length<2)return `<p class="empty-s">Pas encore assez d’observations (${pts.length}).</p>`;
+ const W=320,Hh=200,m=34,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);if(x1===x0)x1=x0+1;if(y1===y0)y1=y0+1;
+ const X=v=>m+(v-x0)/(x1-x0)*(W-m-8),Y=v=>Hh-24-(v-y0)/(y1-y0)*(Hh-24-8);
+ return `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:auto" role="img" aria-label="${esc(xl)} et ${esc(yl)}"><line x1="${m}" y1="${Hh-24}" x2="${W-4}" y2="${Hh-24}" stroke="var(--line)"/><line x1="${m}" y1="6" x2="${m}" y2="${Hh-24}" stroke="var(--line)"/>
+ <text x="${m}" y="${Hh-8}" font-size="10" fill="var(--mute)">${esc(fx(x0))}</text><text x="${W-4}" y="${Hh-8}" font-size="10" fill="var(--mute)" text-anchor="end">${esc(fx(x1))}</text>
+ <text x="${m-4}" y="${Hh-26}" font-size="10" fill="var(--mute)" text-anchor="end">${esc(fy(y0))}</text><text x="${m-4}" y="14" font-size="10" fill="var(--mute)" text-anchor="end">${esc(fy(y1))}</text>
+ ${pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4" fill="var(--night)" fill-opacity=".55"/>`).join('')}</svg>
+ <div class="legend"><span>Horizontal : ${esc(xl)}</span><span>Vertical : ${esc(yl)}</span></div><p class="note">${pts.length} observation${pts.length>1?'s':''}${miss?' · '+miss+' sans donnée suffisante':''}.${pts.length<8?' Échantillon trop faible pour dégager une tendance.':''} Observations, pas des causes.</p>`;
+}
+const fm=v=>Math.round(v/MIN)+' min',fh=v=>r1(v/H)+' h';
+const SC=[
+ ['ww_endo','Temps d’éveil et durée d’endormissement',ps=>ps.eps.filter(([e])=>e.kind!=='rendo'),([,c])=>c.ww,([,c])=>c.endo,'temps d’éveil','durée d’endormissement',fh,fm],
+ ['ww_diff','Temps d’éveil et difficulté',ps=>ps.eps.filter(([e])=>e.kind!=='rendo'),([,c])=>c.ww,([e])=>e.diff,'temps d’éveil','difficulté (1 à 5)',fh,v=>r1(v)],
+ ['ww_nap','Temps d’éveil et durée de la sieste',ps=>ps.eps.filter(([e])=>e.kind==='sieste'&&!e.suite),([,c])=>c.ww,([,c])=>c.sleep,'temps d’éveil','durée de la sieste',fh,fm],
+ ['day_first','Sommeil diurne et premier bloc nocturne',ps=>ps.dC,d=>d.napTotal,d=>d.firstDur,'sommeil diurne','premier bloc nocturne',fh,fh],
+ ['day_wakes','Sommeil diurne et réveils nocturnes',ps=>ps.dC,d=>d.napTotal,d=>d.wakes.length,'sommeil diurne','réveils nocturnes',fh,v=>String(Math.round(v))],
+ ['lastww_fs','Dernier temps d’éveil et faux départs du coucher',ps=>ps.dN,d=>{const b=d.blocks[0];return b?(wwMap()[b.id]||{}).ww:null},d=>d.fsBed,'éveil avant le coucher','faux départs du coucher',fh,v=>String(Math.round(v))],
+ ['delay_tr','Délai avant transfert et réussite',ps=>ps.ds.flatMap(d=>d.trs).filter(x=>x.r!=null),x=>x.delay,x=>x.r==='ok'?1:0,'délai depuis l’endormissement','réussi (1) ou raté (0)',fm,v=>v>=.5?'réussi':'raté'],
+ ['sleep_mob','Sommeil nocturne du bébé et mobilisation parentale',ps=>ps.dN,d=>d.nightTotal,d=>d.mob?d.mob.total:null,'sommeil nocturne','mobilisation parentale',fh,fh]
+];
 function barChart(ds,series,fmt){ // series: [{v:fn,c:color}]
  const vals=ds.map(d=>series.map(s=>s.v(d)));
  const max=Math.max(...vals.map(v=>sum(v)),1);
@@ -1311,19 +1520,34 @@ function vStats(){
  if(P.mode===1){const d=dayStats(keys[0]);return head+seg+`<div class="card">${frise(keys[0])}${legendH()}</div><div class="card"><h2>Résumé du jour</h2>${dayKV(d)}</div>`}
  if(!ps.nDays)return head+seg+`<div class="card"><p class="empty-s">Aucune journée complète sur cette période. Les statistiques apparaîtront après quelques jours de saisie.</p></div>`;
  const T=(k,v,d)=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${d?`<div class="d">${d}</div>`:''}</div>`;
- const tiles=`<div class="g2">${T('Sommeil diurne',fmtD(ps.day),r1(ps.naps)+' siestes / jour')+T('Sommeil nocturne',fmtD(ps.night),'total 24 h : '+fmtD(ps.tot))+T('Temps d’éveil moyen',fmtD(ps.ww),'avant endormissement')+T('Difficulté moyenne',ps.diff!=null?r1(ps.diff)+' / 5':'—','endormissement : '+fmtD(ps.endo))+T('Bloc principal',fmtD(ps.main),'faux départs : '+r1(ps.fs)+' / soir')+T('Éveils nocturnes',r1(ps.wakes)+' / nuit','durée moy. '+fmtD(ps.wakeDur))+T('Transferts',ps.tr[1]?Math.round(ps.tr[0]/ps.tr[1]*100)+' %':'—',ps.tr[0]+' réussis sur '+ps.tr[1])+T(FW(2)+' par jour',ps.feedsD==null&&ps.feedsN==null?'—':r1((ps.feedsD||0)+(ps.feedsN||0)),r1(ps.feedsD)+' le jour · '+r1(ps.feedsN)+' la nuit')}</div>`;
+ const tiles=`<div class="g2">${T('Sommeil diurne',fmtD(ps.day),r1(ps.naps)+' siestes / jour')+T('Sommeil nocturne',fmtD(ps.night),'total 24 h : '+fmtD(ps.tot))+T('Temps d’éveil moyen',fmtD(ps.ww),'avant endormissement')+T('Difficulté moyenne',ps.diff!=null?r1(ps.diff)+' / 5':'—','endormissement : '+fmtD(ps.endo))+T('Bloc principal',fmtD(ps.main),'faux départs du coucher : '+r1(ps.fsBed)+' / soir')+T('Éveils nocturnes',r1(ps.wakes)+' / nuit','prolongés : '+r1(ps.longWakes)+' · durée moy. '+fmtD(ps.wakeDur))+T('Transferts réussis',ps.T.rate!=null?Math.round(ps.T.rate*100)+' %':'—',ps.T.ok+' sur '+ps.T.nKnown+' de résultat connu')+T('Mobilisation parentale',fmtD(ps.mobTot),'par nuit · '+fmtD(ps.mobWake)+' par réveil')+T(FW(2)+' par jour',ps.feedsD==null&&ps.feedsN==null?'—':r1((ps.feedsD||0)+(ps.feedsN||0)),r1(ps.feedsD)+' le jour · '+r1(ps.feedsN)+' la nuit')}</div>`;
  const C=(t,body)=>`<div class="card"><h2>${t}</h2>${body}</div>`;
  const hr=v=>v==null?'—':fmtD(v);
- let h=head+seg+(ps.excludedToday?'<p class="note" style="margin:-4px 2px 10px">Moyennes calculées hors journée en cours.</p>':'')+tiles;
+ let h=head+seg+`<p class="note" style="margin:-4px 2px 10px">${ps.excludedToday?'Hors journée en cours. ':''}Moyennes du jour sur ${ps.nD} journée${ps.nD>1?'s':''}, de la nuit sur ${ps.nN} nuit${ps.nN>1?'s':''}${ps.nInc&&!S.settings.inclPartial?' · '+ps.nInc+' journée'+(ps.nInc>1?'s':'')+' incomplète'+(ps.nInc>1?'s':'')+' exclue'+(ps.nInc>1?'s':'')+' (voir Historique)':''}.</p>`+tiles;
  h+=C('Frises comparées',`<div class="frs">${ds.slice().reverse().map(d=>`<div class="r" data-a="hsel" data-j="${d.J}"><span>${dayLabel(d.J)}</span>${frise(d.J,true)}</div>`).join('')}</div><div class="frl" style="margin-left:70px">${[0,6,12,18,24].map(x=>`<span>${(S.settings.frStart+x)%24}h</span>`).join('')}</div>${legendH()}`);
  h+=C('Sommeil diurne et nocturne',barChart(ds,[{v:d=>d.hasDay?d.napTotal/H:null,c:'var(--sleep)'},{v:d=>d.hasNight?d.nightTotal/H:null,c:'var(--night)'}],v=>r1(v)+'h')+`<div class="legend"><span><i class="lg" style="background:var(--sleep)"></i>Jour</span><span><i class="lg" style="background:var(--night)"></i>Nuit (heures)</span></div>`);
  h+=C('Temps d’éveil moyen',barChart(ds,[{v:d=>{const a=avg(d.wws.map(w=>w.ww));return a==null?null:a/H},c:'var(--feed)'}],v=>r1(v)+'h'));
  h+=C('Difficulté moyenne des endormissements',barChart(ds,[{v:d=>d.diffs.length?avg(d.diffs):null,c:'var(--tired)'}],v=>r1(v)));
  h+=C('Bloc nocturne principal',barChart(ds,[{v:d=>d.mainDur!=null?d.mainDur/H:null,c:'var(--night)'}],v=>r1(v)+'h'));
- h+=C('Faux départs et éveils nocturnes',barChart(ds,[{v:d=>d.hasNight?d.fsCount:null,c:'var(--tired)'},{v:d=>d.hasNight?d.wakes.length:null,c:'var(--night-l)'}],v=>String(Math.round(v)))+`<div class="legend"><span><i class="lg" style="background:var(--tired)"></i>Faux départs</span><span><i class="lg" style="background:var(--night-l)"></i>Éveils nocturnes</span></div>`);
+ h+=C('Faux départs, transferts ratés et réveils prolongés',barChart(ds,[{v:d=>d.hasNight?d.fsBed:null,c:'var(--tired)'},{v:d=>d.hasNight?d.trFailBy.coucher+d.trFailBy.nuit:null,c:'var(--warn)'},{v:d=>d.hasNight?d.longWakes:null,c:'var(--night-l)'}],v=>String(Math.round(v)))+`<div class="legend"><span><i class="lg" style="background:var(--tired)"></i>Faux départs du coucher</span><span><i class="lg" style="background:var(--warn)"></i>Transferts ratés (coucher et nuit)</span><span><i class="lg" style="background:var(--night-l)"></i>Réveils prolongés</span></div><p class="note">Indicateurs séparés : un même événement peut relever de plusieurs catégories. Tentatives de coucher abandonnées sur la période : ${ps.abandBed}.</p>`);
+ // Mobilisation parentale (prioritaire)
+ h+=C('Mobilisation parentale',ps.nN?`<div class="g2">${T('Par nuit',fmtD(ps.mobTot),ps.nN+' nuit'+(ps.nN>1?'s':''))+T('Au coucher',fmtD(ps.mobBed),'en moyenne')+T('Par réveil nocturne',fmtD(ps.mobWake),ps.mobWakeN+' réveil'+(ps.mobWakeN>1?'s':''))+T('Plus longue pause',fmtD(ps.mobFree),'sans intervention, par nuit')}</div>`+barChart(ds,[{v:d=>d.nightOK&&d.mob&&d.mob.bed!=null?d.mob.bed/H:null,c:'var(--tired)'},{v:d=>d.nightOK&&d.mob?d.mob.wakeTot/H:null,c:'var(--night)'}],v=>r1(v)+'h')+`<div class="legend"><span><i class="lg" style="background:var(--tired)"></i>Coucher</span><span><i class="lg" style="background:var(--night)"></i>Réveils nocturnes (heures)</span></div>${(()=>{const bp={};ps.dN.forEach(d=>{if(d.mob)for(const [k,v] of Object.entries(d.mob.byP))bp[k]=(bp[k]||0)+v});const r=Object.entries(bp).filter(([k])=>k!=='');return r.length?'<h3>Par personne (total de la période)</h3>'+r.map(([k,v])=>`<div class="sub">${esc(lab('person',k))} : ${fmtD(v)}</div>`).join(''):''})()}<p class="note">Estimée à partir des heures notées : du réveil (ou du début du coucher) jusqu’au transfert durable ou à l’endormissement, sauf si « Parent libéré à » est renseigné. Une pause sans intervention n’est pas forcément du sommeil pour le parent.</p>`:'<p class="empty-s">Aucune nuit complète sur cette période.</p>');
+ // Transferts
+ const TS=ps.T,pc=r=>r.p!=null?Math.round(r.p*100)+' %':'—';
+ h+=C('Transferts',TS.n?`<dl class="kv"><dt>Total</dt><dd>${TS.n}</dd><dt>Réussis</dt><dd>${TS.ok}</dd><dt>Ratés</dt><dd>${TS.fail} (rendormie aussitôt ${TS.back}, réveil immédiat ${TS.imm}, différé ${TS.diff})</dd><dt>Résultat inconnu</dt><dd>${TS.unk}</dd><dt>Taux de réussite</dt><dd>${TS.rate!=null?Math.round(TS.rate*100)+' %':'—'} (sur ${TS.nKnown} de résultat connu)</dd><dt>Sommeil après un transfert réussi</dt><dd>${fmtD(TS.afterOk)} (n=${TS.afterOkN})</dd><dt>Tentatives avant un transfert durable</dt><dd>${r1(TS.tries)} (n=${TS.triesN})</dd>${TS.byCtx.map(([c,n,f,r])=>n?`<dt>En ${c==='nuit'?'rendormissement nocturne':c}</dt><dd>${n} · ${f} raté${f>1?'s':''} · réussite ${pc(r)}</dd>`:'').join('')}</dl><h3>Réussite selon la destination</h3>${TS.byDest.map(([l,r])=>`<div class="sub">${esc(l)} : ${pc(r)} (n=${r.n})</div>`).join('')||'<p class="empty-s">Destination non renseignée.</p>'}<h3>Réussite selon le délai depuis l’endormissement</h3>${TS.byDelay.filter(x=>x[1].n).map(([l,r])=>`<div class="sub">${l} : ${pc(r)} (n=${r.n})</div>`).join('')||'<p class="empty-s">Pas encore de délai connu.</p>'}${TS.ded?`<p class="note">${TS.ded} résultat${TS.ded>1?'s':''} déduit${TS.ded>1?'s':''} des événements suivants (non saisi${TS.ded>1?'s':''}). Un transfert sans résultat n’est jamais compté comme un échec.</p>`:''}`:'<p class="empty-s">Aucun transfert sur cette période.</p>');
+ // Blocs nocturnes
+ h+=C('Blocs de sommeil nocturne',`<dl class="kv"><dt>Bloc principal (≥ ${S.settings.mainMin} min, tous lieux)</dt><dd>${fmtD(ps.main)}</dd><dt>1er bloc durable après transfert</dt><dd>${fmtD(ps.durAfterTr)} (${ps.durAfterTrN} nuit${ps.durAfterTrN>1?'s':''} sur ${ps.nN})</dd><dt>1er bloc durable dans son lit (cododo ou lit bébé, sans intervention)</dt><dd>${fmtD(ps.ownBed)} (${ps.ownBedN} nuit${ps.ownBedN>1?'s':''} sur ${ps.nN})</dd><dt>Plus long sommeil sans intervention</dt><dd>${fmtD(ps.solo)}</dd></dl>`);
+ // Lieux
+ h+=C('Sommeil par lieu',ps.Pl.rows.length?`<dl class="kv">${ps.Pl.rows.map(([l,v,n,a])=>`<dt>${esc(l)}</dt><dd>${fmtD(v)} / jour · ${n} période${n>1?'s':''} de ${fmtD(a)} en moyenne</dd>`).join('')}</dl><p class="note">Moyenne sur ${ps.Pl.nd} journée${ps.Pl.nd>1?'s':''}. Un changement de lieu se note comme un transfert (destination), sans créer de nouveau sommeil.</p>`:'<p class="empty-s">Aucun lieu renseigné.</p>');
+ // Endormissements
+ h+=C('Étapes de l’endormissement',`<dl class="kv">${ps.En.map(([l,v,n])=>`<dt>${l}</dt><dd>${fmtD(v)} <small class="sub">n=${n}</small></dd>`).join('')}</dl><p class="note">Le lâcher du sein n’est jamais pris pour l’heure d’endormissement.</p>`);
+ // Siestes
+ const NP=ps.Np;h+=C('Siestes',NP.n||NP.att?`<h3>Durées (${NP.nDur} sieste${NP.nDur>1?'s':''}${NP.unk?', '+NP.unk+' de durée inconnue':''})</h3>${NP.buckets.map(([l,n])=>`<div class="sub">${l} : ${n}</div>`).join('')}<h3>Fin de sieste</h3>${NP.kinds.map(([l,n])=>`<div class="sub">${esc(l)} : ${n}</div>`).join('')}<p class="note">Micro-siestes (moins de 10 min) : ${NP.micro}. Tentatives sans endormissement (non comptées comme siestes) : ${NP.att}.</p>`:'<p class="empty-s">Aucune sieste sur cette période.</p>');
+ // Micro-réveils
+ const MI=ps.Mi;h+=C('Micro-réveils et agitation',MI.n?`<dl class="kv"><dt>Total</dt><dd>${MI.n}</dd><dt>Dans les 5 premières minutes</dt><dd>${MI.le5}</dd><dt>Dans les 10 premières minutes</dt><dd>${MI.le10}</dd><dt>Plus tardifs</dt><dd>${MI.later}${MI.unkSince?' · '+MI.unkSince+' hors sommeil noté':''}</dd><dt>Suivis d’un réveil complet</dt><dd>${MI.wakeP!=null?Math.round(MI.wakeP*100)+' %':'—'} (n=${MI.outN})</dd><dt>Retour au calme sans intervention</dt><dd>${MI.calmP!=null?Math.round(MI.calmP*100)+' %':'—'} (n=${MI.interN})</dd></dl>${MI.beh.length?`<h3>Comportements notés avant un réveil complet (n=${MI.behN})</h3>${MI.beh.map(([l,n])=>`<div class="sub">${esc(l)} : ${n}</div>`).join('')}`:''}<p class="note">Un comportement observé avant un réveil n’en est pas forcément la cause.</p>`:'<p class="empty-s">Aucun micro-réveil noté sur cette période.</p>');
  // Méthodes
- const mrows=O.methods.map(([c,l])=>{const sel=ps.eps.filter(([e])=>(e.methods||[]).includes(c));return {l,n:sel.length,d:avg(sel.map(([e])=>e.diff)),en:avg(sel.map(([,x])=>x.endo)),ok:sel.length?sel.filter(([e])=>e.outcome!=='abandon').length/sel.length:null}}).filter(r=>r.n);
- h+=C('Méthodes d’endormissement',mrows.length?`<div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="color:var(--mute);text-align:left"><th style="padding:4px 6px 4px 0">Méthode</th><th>n</th><th>Diff.</th><th>Durée</th><th>Réussite</th></tr></thead><tbody>${mrows.map(r=>`<tr style="border-top:1px solid var(--line)"><td style="padding:8px 6px 8px 0">${esc(r.l)}</td><td>${r.n}</td><td>${r.d!=null?r1(r.d):'—'}</td><td>${hr(r.en)}</td><td>${r.ok!=null?Math.round(r.ok*100)+' %':'—'}</td></tr>`).join('')}</tbody></table></div><p class="note">Une méthode est comptée dès qu’elle a été utilisée, seule ou combinée. Durée = début d’accompagnement → endormissement.</p>`:'<p class="empty-s">Aucune méthode renseignée.</p>');
+ const mrows=ps.Me;
+ h+=C('Méthodes d’endormissement',mrows.length?`<div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="color:var(--mute);text-align:left"><th style="padding:4px 6px 4px 0">Méthode finale</th><th>n</th><th>Endorm. moy. / méd.</th><th>Diff.</th><th>Abandons</th><th>Sommeil obtenu</th><th>Micro-réveils</th><th>Prolongées</th></tr></thead><tbody>${mrows.map(r=>`<tr style="border-top:1px solid var(--line)"><td style="padding:8px 6px 8px 0">${esc(r.l)}</td><td>${r.n}</td><td>${hr(r.endo)} / ${hr(r.endoMed)} <small class="sub">n=${r.nEndo}</small></td><td>${r.diff!=null?r1(r.diff):'—'}</td><td>${r.ab}</td><td>${hr(r.sleep)}</td><td>${r.micro}</td><td>${r.ext}</td></tr>`).join('')}</tbody></table></div><p class="note">Méthode finale = la dernière de la séquence notée, celle qui a permis l’endormissement. Durée = début d’accompagnement → endormissement.</p>`:'<p class="empty-s">Aucune méthode renseignée.</p>');
  // Relations
  const eW=ps.eps.map(([e,c])=>({e,c})).filter(x=>x.e.kind!=='rendo');
  h+=C('Temps d’éveil et difficulté',hbars(bucket(eW,[0,75*MIN,105*MIN,135*MIN,1e12],['< 1 h 15','1 h 15 – 1 h 45','1 h 45 – 2 h 15','> 2 h 15'],x=>x.c.ww,x=>x.e.diff),v=>v==null?'—':r1(v)+'/5','Difficulté moyenne selon le temps d’éveil précédant l’endormissement.'));
@@ -1341,22 +1565,36 @@ function vStats(){
   const rows=O.ritual.map(([k,l])=>{const y=ritD.filter(x=>x.ks.has(k)),nn=ritD.filter(x=>!x.ks.has(k));return [l,y.length,avg(y.map(x=>x.d.fsCount)),avg(nn.map(x=>x.d.fsCount)),avg(y.map(x=>x.diff).filter(v=>v!=null)),avg(nn.map(x=>x.diff).filter(v=>v!=null))]}).filter(r=>r[1]);
   h+=C('Rituels du soir et coucher',bathTxt+`${rows.map(([l,n,fy,fn,dy,dn])=>`<div style="padding:8px 0;border-top:.5px solid var(--sep)"><div><b>${esc(l)}</b> <span class="sub">· ${n} soir${n>1?'s':''}</span></div><div class="sub">Faux départs : ${fy!=null?r1(fy):'—'} avec, ${fn!=null?r1(fn):'—'} sans · Difficulté : ${dy!=null?r1(dy):'—'} avec, ${dn!=null?r1(dn):'—'} sans</div></div>`).join('')}<p class="note">Rituels notés dans les 4 h avant l’endormissement du soir, comparés aux soirs sans. Ce sont des observations, pas des causes.</p>`);
  }
- const ctxRows=O.ctxTags.map(([c,l])=>{const sel=ds.filter(d=>(d.ctx.tags||[]).includes(c));return [l,avg(sel.flatMap(d=>d.diffs)),sel.length,avg(sel.filter(d=>d.hasNight).map(d=>d.wakes.length))]}).filter(r=>r[2]);
- h+=C('Contexte de la journée',ctxRows.length?`<div class="hb">${ctxRows.map(([l,d,n,w])=>`<span>${esc(l)}</span><span class="sub">difficulté ${d!=null?r1(d):'—'} · éveils ${w!=null?r1(w):'—'}</span><span class="vv"><small>${n} j</small></span>`).join('')}</div>`:'<p class="empty-s">Renseignez le contexte du jour pour voir apparaître ces comparaisons.</p>');
+{const cur=SC.find(x=>x[0]===P.sc)||SC[0],[,title,src,fx,fy,xl,yl,ffx,ffy]=cur,items=src(ps),pts=items.map(i=>[fx(i),fy(i)]).filter(p=>p[0]!=null&&p[1]!=null);
+ h+=C('Analyses croisées',`<div class="chips" style="margin-bottom:10px">${SC.map(x=>`<button class="chip${x===cur?' on':''}" data-a="scsel" data-v="${x[0]}">${esc(x[1])}</button>`).join('')}</div>${scatter(pts,xl,yl,ffx,ffy,items.length-pts.length)}`)}
+ const ctxRows=O.ctxTags.map(([c,l])=>{const sel=ds.filter(d=>(d.ctx.tags||[]).includes(c));return [l,avg(sel.flatMap(d=>d.diffs)),sel.length,avg(sel.filter(d=>d.hasNight).map(d=>d.wakes.length)),avg(sel.filter(d=>d.nightOK).map(d=>d.mob?d.mob.total:null))]}).filter(r=>r[2]);
+ h+=C('Contexte de la journée',ctxRows.length?`<div class="hb">${ctxRows.map(([l,d,n,w,mb])=>`<span>${esc(l)}</span><span class="sub">difficulté ${d!=null?r1(d):'—'} · éveils ${w!=null?r1(w):'—'} · mobilisation ${fmtD(mb)}</span><span class="vv"><small>${n} j</small></span>`).join('')}</div>`:'<p class="empty-s">Renseignez le contexte du jour pour voir apparaître ces comparaisons.</p>');
  h+=`<p class="note" style="margin:0 4px 16px">Ces comparaisons sont des observations statistiques sur peu de données : elles ne montrent ni cause ni diagnostic. Plus la période est longue, plus elles sont parlantes (n = nombre d’endormissements ou de journées).</p>`;
  return h;
 }
 
 /* ============ Protocole ============ */
+function phaseCompare(p){
+ if(!p.start)return '<p class="empty-s">Indiquez la date de début pour comparer avant, pendant et après.</p>';
+ const L=today(),end=p.end&&p.end<L?p.end:L,rk=(a,b)=>{const k=[];for(let x=a;x<=b&&k.length<120;x=addDays(x,1))k.push(x);return k};
+ const per=[['Avant (7 j)',rk(addDays(p.start,-7),addDays(p.start,-1))],['Pendant',rk(p.start,end)]];
+ if(p.end&&p.end<L)per.push(['Après (7 j)',rk(addDays(p.end,1),[addDays(p.end,7),addDays(L,-1)].sort()[0])]);
+ const st=per.map(([l,k])=>[l,k[0]<=k.at(-1)?periodStats(k.length>1?k:[k[0],k[0]]):null]);
+ const rows=[['Sommeil nocturne',x=>fmtD(x.night)],['Sommeil diurne',x=>fmtD(x.day)],['Faux départs du coucher / soir',x=>x.fsBed!=null?r1(x.fsBed):'—'],['Transferts ratés (coucher et nuit) / nuit',x=>x.trFailN!=null?r1(x.trFailN):'—'],['Réveils prolongés / nuit',x=>x.longWakes!=null?r1(x.longWakes):'—'],['Mobilisation parentale / nuit',x=>fmtD(x.mobTot)],['Durée d’endormissement',x=>fmtD(x.endo)],['Difficulté',x=>x.diff!=null?r1(x.diff)+'/5':'—'],['1er bloc durable dans son lit',x=>fmtD(x.ownBed)]];
+ const ok=x=>x&&Math.max(x.nN,x.nD)>=3;
+ return `<div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="color:var(--mute);text-align:left"><th style="padding:4px 6px 4px 0"></th>${st.map(([l,x])=>`<th>${l}<br><small>${x?x.nN+' nuit'+(x.nN>1?'s':''):'—'}</small></th>`).join('')}</tr></thead><tbody>${rows.map(([l,f])=>`<tr style="border-top:1px solid var(--line)"><td style="padding:7px 6px 7px 0">${l}</td>${st.map(([,x])=>`<td>${ok(x)?f(x):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Seules les journées complètes sont comptées${S.settings.inclPartial?' (journées incomplètes incluses selon vos paramètres)':''} ; « — » quand moins de 3 jours sont exploitables. Ce sont des observations, à interpréter avec la personne qui vous accompagne.</p>`;
+}
 function vProto(){
  const pr=S.protocol;
  return `<div class="top"><div><h1>Protocole</h1><div class="sub">Suivi des phases d’accompagnement. L’application ne change jamais le protocole d’elle-même.</div></div></div>${pr.phases.map(p=>{const cur=pr.current===p.id;return `<div class="card ph${cur?' cur':''}"><details${cur?' open':''}><summary><span>${esc(p.name)} ${cur?'<span class="badge">en cours</span>':''}</span><span class="sv">${p.start?'depuis le '+kdate(p.start).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):''}</span></summary>
  ${cur?'':`<button class="btn wide" style="margin-bottom:14px" data-a="phcur" data-id="${p.id}">Passer à cette phase</button>`}
- <div class="fld"><div class="fl">Date de début</div><input type="date" data-c="str" ${A('ph',p.id,'start')} value="${esc(p.start)}"></div>
- ${[['objectives','Objectifs'],['instructions','Consignes'],['experiments','Expérimentations en cours'],['observations','Observations'],['results','Résultats']].map(([k,l])=>`<div class="fld"><div class="fl">${l}</div><textarea data-c="txt" ${A('ph',p.id,k)} rows="3">${esc(p[k]||'')}</textarea></div>`).join('')}
+ <div class="fld"><div class="fl">Nom de la phase</div><input type="text" data-c="str" ${A('ph',p.id,'name')} value="${esc(p.name)}"></div>
+ <div class="g2"><div class="fld"><div class="fl">Date de début</div><input type="date" data-c="str" ${A('ph',p.id,'start')} value="${esc(p.start)}"></div><div class="fld"><div class="fl">Date de fin</div><input type="date" data-c="str" ${A('ph',p.id,'end')} value="${esc(p.end||'')}"></div></div>
+ ${[['objectives','Objectifs'],['instructions','Consignes'],['indicators','Indicateurs prioritaires'],['experiments','Expérimentations en cours'],['observations','Observations'],['results','Bilan de la phase']].map(([k,l])=>`<div class="fld"><div class="fl">${l}</div><textarea data-c="txt" ${A('ph',p.id,k)} rows="3">${esc(p[k]||'')}</textarea></div>`).join('')}
  <div class="fld"><div class="fl">Historique des ajustements</div>${(p.log||[]).slice().reverse().map(l=>`<div class="tcard"><div class="sub">${new Date(l.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}</div>${esc(l.text)}</div>`).join('')||'<p class="empty-s">Aucun ajustement noté.</p>'}
  <textarea id="log-${p.id}" rows="2" placeholder="Nouvel ajustement (ex. transition calme portée à 10 min)"></textarea><button class="btn wide" style="margin-top:8px" data-a="phlog" data-id="${p.id}">Ajouter au journal</button></div>
- </details></div>`}).join('')}`;
+ <div class="fld"><div class="fl">Avant, pendant et après</div>${phaseCompare(p)}</div>
+ </details></div>`}).join('')}<button class="btn wide" data-a="phadd">+ Nouvelle phase</button>`;
 }
 
 /* ============ Paramètres et export ============ */
@@ -1370,6 +1608,7 @@ function vSet(){
   ${P.mode==='custom'?`<div class="g2"><label class="sub">Du<input type="date" data-c="pfrom" value="${P.from}"></label><label class="sub">Au<input type="date" data-c="pto" value="${P.to}"></label></div>`:''}
   <p class="sub">Période : ${ks.length>1?'du '+dayLabel(ks[0])+' au '+dayLabel(ks.at(-1)):dayLong(ks[0])}</p>
   <button class="btn pri wide" data-a="copygpt">${CFG.edition==='test'?'Copier le bilan':'Copier le bilan pour l’IA'}</button>
+  <button class="btn wide" style="margin-top:10px" data-a="copynotes">Copier pour Notes (iPhone)</button>
   <div class="g2" style="margin:10px 0 0"><button class="btn" data-a="dl" data-v="txt">Texte</button><button class="btn" data-a="dl" data-v="json">JSON</button><button class="btn" data-a="dl" data-v="csv">CSV événements</button><button class="btn" data-a="dl" data-v="csvd">CSV journées</button></div>
   ${CFG.edition==='test'?'':`<details style="margin-top:10px"><summary>Consigne ajoutée en tête du bilan</summary><textarea data-c="txt" ${A('set','','prompt')} rows="5">${esc(s.prompt)}</textarea></details>`}
  </div>
@@ -1381,9 +1620,13 @@ function vSet(){
  <div class="card"><h2>Lisibilité</h2>${fieldHTML('set','',s,{k:'tsize',t:'one',o:'tsize',n:1,l:'Taille du texte'})}</div>
  <div class="card"><h2>Définitions des calculs</h2>
   ${num('fsMax','Faux départ : sommeil du coucher plus court que',5,180,'min, suivi d’un réveil, avant le bloc principal')}
-  ${num('mainMin','Bloc nocturne principal : premier bloc d’au moins',30,600,'min')}
-  ${fieldHTML('set','',s,{k:'fsTransfer',t:'one',o:'yn',n:1,l:'Compter chaque transfert raté comme faux départ (même si bébé se rendort aussitôt)'})}
-  ${fieldHTML('set','',s,{k:'fsAbandon',t:'one',o:'yn',n:1,l:'Compter une tentative de coucher abandonnée comme faux départ'})}
+  ${num('mainMin','Bloc nocturne principal (et bloc « durable ») : au moins',30,600,'min')}
+  ${num('wakeLong','Réveil nocturne prolongé : éveil continu d’au moins',5,180,'min, après le bloc principal')}
+  ${fieldHTML('set','',s,{k:'inclPartial',t:'one',o:'yn',n:1,l:'Inclure les journées incomplètes dans les moyennes'})}
+  <details><summary>Ancien indicateur global « faux départs »</summary>
+  ${fieldHTML('set','',s,{k:'fsTransfer',t:'one',o:'yn',n:1,l:'Y compter chaque transfert raté'})}
+  ${fieldHTML('set','',s,{k:'fsAbandon',t:'one',o:'yn',n:1,l:'Y compter les tentatives de coucher abandonnées'})}
+  <p class="note">Conservé pour comparer avec les anciennes données. Les analyses utilisent désormais des indicateurs séparés : faux départs du coucher, tentatives abandonnées, transferts ratés, réveils prolongés.</p></details>
   ${num('dayStart','Bascule de journée (une tétée avant cette heure appartient à la veille si hors nuit)',0,10,'h')}
   <div class="fld"><div class="fl">À partir de quelle heure un endormissement est proposé comme « coucher du soir »</div><input type="time" data-c="str" ${A('set','','bedFrom')} value="${esc(s.bedFrom)}"></div>
   ${num('frStart','Début des frises de 24 h',0,23,'h')}
@@ -1392,7 +1635,7 @@ function vSet(){
  <div class="fld" style="margin:0"><div class="fl">Assistant utilisé</div><div class="chips">${[['claude','Claude'],['chatgpt','ChatGPT']].map(([v,l])=>`<button class="chip${(s.aiApp||'claude')===v?' on':''}" data-a="aiapp" data-v="${v}">${l}</button>`).join('')}</div></div></div>${CFG.ai?'':'-->'}
  <div class="card"><h2>Affichage</h2>${fieldHTML('set','',s,{k:'theme',t:'one',o:'theme',l:'Mode sombre'})}${s.theme==='hour'?`<div class="g2"><label class="fl">Sombre à partir de<input type="time" data-c="str" ${A('set','','darkFrom')} value="${esc(s.darkFrom)}"></label><label class="fl">Clair à partir de<input type="time" data-c="str" ${A('set','','darkTo')} value="${esc(s.darkTo)}"></label></div>`:''}<p class="note">Actuellement : mode ${isDark()?'sombre':'clair'}.</p></div>
  <div class="card"><h2>Données</h2><p class="sub">${S.events.length} événements enregistrés. Stockage ${storageOK?'actif':'indisponible'} sur cet appareil.</p><button class="btn danger wide" data-a="wipe">Effacer toutes les données</button></div>${roCard()}<div style="display:none"></div>
- <p class="note" style="text-align:center">Journal de sommeil · ${CFG.edition==='test'?'version test '+TESTV:'version 25'} · format de données ${SCHEMA}</p>`;
+ <p class="note" style="text-align:center">Journal de sommeil · ${CFG.edition==='test'?'version test '+TESTV:'version 26'} · format de données ${SCHEMA}</p>`;
 }
 O.theme=[['hour','Selon l’heure'],['system','Comme l’iPhone'],['light','Toujours clair'],['dark','Toujours sombre']];
 
@@ -1402,40 +1645,59 @@ const iso=t=>t==null?'':dkey(t)+' '+fmtT(t);
 const mins=ms=>ms==null?'':Math.round(ms/MIN);
 function evInRange(keys){const set=new Set(keys);return S.events.filter(e=>set.has(evKey(e).k)).sort((a,b)=>tOf(a)-tOf(b))}
 function csvEvents(keys){
- const cols=['id','jour','type','sous_type','heure','fatigue','signes','transition_calme','reaction','accompagnement','methodes','comportement','endormie','endormie_estimee','endormie_inconnue','lache_sein','difficulte','tentative','personne','lieu','transferts','transferts_reussis','reveil','reveil_estime','type_reveil','comportement_reveil','yeux','intervention','cause','sieste_prolongee','sein','type_tetee','quantite_ml','lait','contexte','duree_min','eveil_avant_min','eveil_avant_accomp_min','duree_endormissement_min','notes'];
+ const cols=['id','jour','type','sous_type','heure','fatigue','signes','transition_calme','reaction','accompagnement','methodes','comportement','endormie','endormie_estimee','endormie_inconnue','lache_sein','difficulte','tentative','personne','lieu','transferts','transferts_reussis','reveil','reveil_estime','type_reveil','comportement_reveil','yeux','intervention','cause','sieste_prolongee','sein','type_tetee','quantite_ml','lait','contexte','duree_min','eveil_avant_min','eveil_avant_accomp_min','duree_endormissement_min','fin_sieste','parent_libere','relais','duree_qualite','issue','depuis_endormissement_min','notes'];
  const rows=evInRange(keys).map(e=>{
   const k=evKey(e).k;
-  if(e.type==='sleep'){const c=epCalc(e);return {id:e.id,jour:k,type:'sommeil',sous_type:lab('sleepKind',e.kind),heure:iso(st(e)),fatigue:iso(e.tiredAt),signes:labs('signs',e.signs),transition_calme:iso(e.calmAt),reaction:lab('reaction',e.reaction),accompagnement:iso(e.accompAt),methodes:(e.methods||[]).map(m=>lab('methods',m)).join(' > '),comportement:labs('behav',e.behav),endormie:iso(e.asleepAt),endormie_estimee:e.asleepAtEst?'oui':'',endormie_inconnue:e.asleepAtUnk?'oui':'',lache_sein:iso(e.releaseAt),difficulte:e.diff??'',tentative:lab('outcome',e.outcome),personne:lab('person',e.person),lieu:lab('place',e.place),transferts:(e.transfers||[]).map(t=>fmtT(t.t)+' '+lab('tres',t.res)+(t.wakeAt?' (réveil '+fmtT(t.wakeAt)+')':'')+(t.inter===1?' +intervention':'')).join(' | '),transferts_reussis:c.trOk,reveil:iso(e.wakeAt),reveil_estime:e.wakeAtEst?'oui':'',type_reveil:lab('wakeType',e.wakeType),comportement_reveil:[labs('nightBehav',e.nightBehav),labs('wakeMood',e.wakeMood)].filter(Boolean).join(', '),yeux:lab('eyes',e.eyes),intervention:iso(e.interAt),cause:lab('wakeCause',e.wakeCause),sieste_prolongee:e.extended===1?'oui':e.extended===0?'non':'',duree_min:mins(c.dur),eveil_avant_min:mins(c.ww),eveil_avant_accomp_min:mins(c.wwA),duree_endormissement_min:mins(c.endo),notes:e.notes}}
+  if(e.type==='sleep'){const c=epCalc(e);return {id:e.id,jour:k,type:'sommeil',sous_type:lab('sleepKind',e.kind),heure:iso(st(e)),fatigue:iso(e.tiredAt),signes:labs('signs',e.signs),transition_calme:iso(e.calmAt),reaction:lab('reaction',e.reaction),accompagnement:iso(e.accompAt),methodes:(e.methods||[]).map(m=>lab('methods',m)).join(' > '),comportement:labs('behav',e.behav),endormie:iso(e.asleepAt),endormie_estimee:e.asleepAtEst?'oui':'',endormie_inconnue:e.asleepAtUnk?'oui':'',lache_sein:iso(e.releaseAt),difficulte:e.diff??'',tentative:lab('outcome',e.outcome),personne:lab('person',e.person),lieu:lab('place',e.place),transferts:trList(e).map(trTxt).join(' | '),transferts_reussis:c.trOk,reveil:iso(e.wakeAt),reveil_estime:e.wakeAtEst?'oui':'',type_reveil:lab('wakeType',e.wakeType),comportement_reveil:[labs('nightBehav',e.nightBehav),labs('wakeMood',e.wakeMood)].filter(Boolean).join(', '),yeux:lab('eyes',e.eyes),intervention:iso(e.interAt),cause:lab('wakeCause',e.wakeCause),sieste_prolongee:e.extended===1?'oui':e.extended===0?'non':'',duree_min:mins(c.dur),eveil_avant_min:mins(c.ww),eveil_avant_accomp_min:mins(c.wwA),duree_endormissement_min:mins(c.endo),fin_sieste:lab('napEnd',e.napEnd),parent_libere:iso(e.mobEnd),relais:e.relayBy!=null?lab('person',e.relayBy)+(e.relayAt!=null?' '+fmtT(e.relayAt):''):'',duree_qualite:c.q||'',notes:e.notes}}
   if(e.type==='feed')return {id:e.id,jour:k,type:'repas',sous_type:evKey(e).n?'nuit':'jour',heure:iso(e.t),sein:lab('side',e.side),type_tetee:lab('feedKind',e.kind),quantite_ml:e.ml,lait:lab('milk',e.milk),contexte:lab('feedCtx',e.ctx),notes:e.notes};
   if(e.type==='tired')return {id:e.id,jour:k,type:'fatigue',heure:iso(e.t),signes:labs('signs',e.signs),notes:e.notes};
   if(e.type==='ritual')return {id:e.id,jour:k,type:'rituel',heure:iso(e.t),rituel:labs('ritual',e.kinds),personne:lab('person',e.person),notes:e.notes};
-  return {id:e.id,jour:k,type:'agitation',sous_type:lab('micro',e.kind),heure:iso(e.t),intervention:e.inter===1?'oui':e.inter===0?'non':'',reveil:iso(e.endAt),notes:e.notes};
+  return {id:e.id,jour:k,type:'agitation',sous_type:lab('micro',e.kind),heure:iso(e.t),comportement:labs('microBehav',e.behav),yeux:lab('eyes3',e.eyes),intervention:e.inter===1?'oui'+(e.interType?' ('+lab('interType',e.interType)+')':''):e.inter===0?'non':'',reveil:iso(e.endAt),issue:lab('microOut',e.out),depuis_endormissement_min:(()=>{const x=epAt(e.t);return x?mins(e.t-x.asleepAt):''})(),notes:e.notes};
  });
  return '﻿'+[cols.join(';'),...rows.map(r=>cols.map(c=>csvCell(r[c])).join(';'))].join('\r\n');
 }
 function dayRow(ds){
- return {jour:ds.J,siestes:ds.napN,sommeil_diurne_min:mins(ds.napTotal),siestes_duree_inconnue:ds.napUnknown,debut_coucher:ds.bedStart!=null?fmtT(ds.bedStart):'',endormissement_soir:ds.firstAsleep!=null?fmtT(ds.firstAsleep):'',premier_sommeil_lit:ds.firstBed!=null?fmtT(ds.firstBed):'',debut_bloc_principal:ds.mainStart!=null?fmtT(ds.mainStart):'',bloc_principal_min:mins(ds.mainDur),premier_bloc_min:mins(ds.firstDur),faux_departs:ds.hasNight?ds.fsCount:'',faux_departs_transfert:ds.fsTr,faux_departs_sieste:ds.napFs,eveils_nocturnes:ds.hasNight?ds.wakes.length:'',eveils_duree_min:mins(sum(ds.wakes.map(w=>w.dur))),micro_reveils:ds.micro,fin_nuit:ds.nightEnd!=null?fmtT(ds.nightEnd):'',sommeil_nocturne_min:ds.hasNight?mins(ds.nightTotal):'',total_24h_min:ds.hasDay||ds.hasNight?mins(ds.napTotal+ds.nightTotal):'',temps_eveil_min:ds.wws.map(w=>mins(w.ww)).filter(x=>x!=='').join(' '),difficulte_moy:ds.diffs.length?r1(avg(ds.diffs)):'',transferts:ds.trN,transferts_reussis:ds.trOk,tetees_jour:ds.feedsDay,tetees_nuit:ds.feedsNight,contexte:(ds.ctx.tags||[]).map(t=>lab('ctxTags',t)).join(', '),humeur:lab('mood',ds.ctx.mood),fatigue_parent:ds.ctx.momFatigue??'',commentaire:ds.ctx.notes||''};
+ return {jour:ds.J,siestes:ds.napN,sommeil_diurne_min:mins(ds.napTotal),siestes_duree_inconnue:ds.napUnknown,debut_coucher:ds.bedStart!=null?fmtT(ds.bedStart):'',endormissement_soir:ds.firstAsleep!=null?fmtT(ds.firstAsleep):'',premier_sommeil_lit:ds.firstBed!=null?fmtT(ds.firstBed):'',debut_bloc_principal:ds.mainStart!=null?fmtT(ds.mainStart):'',bloc_principal_min:mins(ds.mainDur),premier_bloc_min:mins(ds.firstDur),faux_departs:ds.hasNight?ds.fsCount:'',faux_departs_transfert:ds.fsTr,faux_departs_sieste:ds.napFs,eveils_nocturnes:ds.hasNight?ds.wakes.length:'',eveils_duree_min:mins(sum(ds.wakes.map(w=>w.dur))),micro_reveils:ds.micro,fin_nuit:ds.nightEnd!=null?fmtT(ds.nightEnd):'',sommeil_nocturne_min:ds.hasNight?mins(ds.nightTotal):'',total_24h_min:ds.hasDay||ds.hasNight?mins(ds.napTotal+ds.nightTotal):'',temps_eveil_min:ds.wws.map(w=>mins(w.ww)).filter(x=>x!=='').join(' '),difficulte_moy:ds.diffs.length?r1(avg(ds.diffs)):'',transferts:ds.trN,transferts_reussis:ds.trOk,tetees_jour:ds.feedsDay,tetees_nuit:ds.feedsNight,contexte:(ds.ctx.tags||[]).map(t=>lab('ctxTags',t)).join(', '),humeur:lab('mood',ds.ctx.mood),fatigue_parent:ds.ctx.momFatigue??'',commentaire:ds.ctx.notes||'',
+  journee_complete:ds.complete?'oui':'non',donnees_manquantes:ds.miss.join(' ; '),faux_departs_coucher:ds.hasNight?ds.fsBed:'',tentatives_abandonnees:ds.abandBed,transferts_rates_sieste:ds.trFailBy.sieste,transferts_rates_coucher:ds.trFailBy.coucher,transferts_rates_nuit:ds.trFailBy.nuit,transferts_resultat_inconnu:ds.trUnkN,transferts_deduits:ds.trDed,reveils_prolonges:ds.hasNight?ds.longWakes:'',
+  mobilisation_coucher_min:ds.mob?mins(ds.mob.bed):'',mobilisation_reveils_min:ds.mob?mins(ds.mob.wakeTot):'',mobilisation_totale_min:ds.mob?mins(ds.mob.total):'',mobilisation_estimee:ds.mob?(ds.mob.est?'oui':'non'):'',plus_longue_periode_sans_intervention_min:ds.mob&&ds.mob.free?mins(ds.mob.free.dur):'',
+  premier_bloc_durable_apres_transfert_min:ds.durAfterTr?mins(ds.durAfterTr.dur):'',premier_bloc_durable_son_lit_min:ds.ownBed?mins(ds.ownBed.b-ds.ownBed.a):'',plus_long_sommeil_sans_intervention_min:ds.soloBest?mins(ds.soloBest.dur):'',
+  ...Object.fromEntries(PCAT.map(k=>['sommeil_'+k+'_min',ds.places[k]?mins(ds.places[k]):'']))};
 }
 function csvDays(keys){const rows=keys.map(k=>dayRow(dayStats(k)));const cols=Object.keys(rows[0]);return '﻿'+[cols.join(';'),...rows.map(r=>cols.map(c=>csvCell(r[c])).join(';'))].join('\r\n')}
 function jsonExport(keys){
  const ps=periodStats(keys);
- return JSON.stringify({app:'journal-sommeil',schema:SCHEMA,exportedAt:new Date().toISOString(),period:{from:keys[0],to:keys.at(-1)},settings:S.settings,protocol:S.protocol,dayContext:Object.fromEntries(keys.filter(k=>S.days[k]).map(k=>[k,S.days[k]])),events:evInRange(keys),stats:{perDay:keys.map(k=>dayRow(dayStats(k))),period:{sommeil_diurne_moy_min:mins(ps.day),sommeil_nocturne_moy_min:mins(ps.night),total_24h_moy_min:mins(ps.tot),temps_eveil_moy_min:mins(ps.ww),difficulte_moy:ps.diff,bloc_principal_moy_min:mins(ps.main),faux_departs_moy:ps.fs,eveils_nocturnes_moy:ps.wakes,transferts_reussis:ps.tr[0],transferts_total:ps.tr[1]}},labels:O},null,1);
+ return JSON.stringify({app:'journal-sommeil',schema:SCHEMA,exportedAt:new Date().toISOString(),period:{from:keys[0],to:keys.at(-1)},settings:S.settings,protocol:S.protocol,dayContext:Object.fromEntries(keys.filter(k=>S.days[k]).map(k=>[k,S.days[k]])),events:evInRange(keys),stats:{perDay:keys.map(k=>dayRow(dayStats(k))),period:{sommeil_diurne_moy_min:mins(ps.day),sommeil_nocturne_moy_min:mins(ps.night),total_24h_moy_min:mins(ps.tot),temps_eveil_moy_min:mins(ps.ww),difficulte_moy:ps.diff,bloc_principal_moy_min:mins(ps.main),faux_departs_moy:ps.fs,eveils_nocturnes_moy:ps.wakes,transferts_reussis:ps.tr[0],transferts_total:ps.tr[1],
+  jours_utilises_jour:ps.nD,jours_utilises_nuit:ps.nN,journees_incompletes:ps.nInc,faux_departs_coucher_moy:ps.fsBed,transferts_rates_nuit_moy:ps.trFailN,reveils_prolonges_moy:ps.longWakes,mobilisation_nuit_moy_min:mins(ps.mobTot),mobilisation_coucher_moy_min:mins(ps.mobBed),mobilisation_par_reveil_moy_min:mins(ps.mobWake),taux_reussite_transferts:ps.T.rate,transferts_resultat_connu:ps.T.nKnown}},labels:O},null,1);
 }
+const AI_RULE='Analyse les tendances au regard du protocole en cours. Présente les relations comme des observations et non comme des causalités ou des diagnostics. Signale les limites des données et propose des ajustements prudents.';
+function ageExact(){const b=S.settings.birth;if(!b)return '';const d0=kdate(b),n=new Date();if(n<d0)return '';let m=(n.getFullYear()-d0.getFullYear())*12+n.getMonth()-d0.getMonth();if(n.getDate()<d0.getDate())m--;const r=new Date(d0);r.setMonth(d0.getMonth()+m);const j=Math.round((kdate(dkey(n))-kdate(dkey(r)))/(24*H)),tot=Math.round((kdate(dkey(n))-d0)/(24*H));return `${m} mois et ${j} jour${j>1?'s':''} (${tot} jours)`}
 function textExport(keys){
  const s=S.settings,ps=periodStats(keys),pr=S.protocol,cur=pr.phases.find(p=>p.id===pr.current);
  const L=[];const age=ageTxt();const pm=arguments.length>1?arguments[1]:(CFG.edition==='test'?'':s.prompt);
  if(pm)L.push(pm,'');
+ if(arguments.length<2||pm)L.push('Consigne : '+AI_RULE,'');
  L.push(`# Journal de sommeil — ${s.name||'Bébé'}`);
- if(age)L.push(`Âge : ${age}`);
+ if(age)L.push(`Âge : ${ageExact()||age}${isPrema()?' — '+age:''}`);
  L.push(`Période : ${keys.length>1?'du '+dayLong(keys[0])+' au '+dayLong(keys.at(-1)):dayLong(keys[0])} (${keys.length} jour${keys.length>1?'s':''})`,`Exporté le ${new Date().toLocaleString('fr-FR')}`,'');
- L.push('## Définitions utilisées',`- Une journée = les siestes du jour + la nuit qui suit (coucher du soir et rendormissements jusqu’au matin).`,`- Faux départ : sommeil du coucher de moins de ${s.fsMax} min suivi d’un réveil, avant le bloc principal${s.fsAbandon?' ; une tentative de coucher abandonnée compte aussi':''}${s.fsTransfer?' ; chaque transfert raté compte toujours comme faux départ, qu’il termine le sommeil ou que bébé se rendorme aussitôt (le soir, ou en sieste : « faux départ en sieste »)':''}.`,`- Bloc nocturne principal : premier bloc de nuit d’au moins ${s.mainMin} min.`,`- Temps d’éveil : de la fin du sommeil précédent à l’endormissement.`,`- « ≈ » = heure estimée ; les heures inconnues ne sont jamais inventées et les durées correspondantes sont exclues des totaux.`,'');
- if(cur){L.push('## Protocole en cours',`${cur.name}${cur.start?' (depuis le '+dayLong(cur.start)+')':''}`);
-  for(const [k,l] of [['objectives','Objectifs'],['instructions','Consignes'],['experiments','Expérimentations en cours'],['observations','Observations'],['results','Résultats']])if(cur[k])L.push(`${l} :`,cur[k]);
+ L.push('## Définitions utilisées',`- Une journée = les siestes du jour + la nuit qui suit (coucher du soir et rendormissements jusqu’au matin).`,`- Ancien indicateur global « faux départs » (conservé pour comparaison) : sommeil du coucher de moins de ${s.fsMax} min suivi d’un réveil, avant le bloc principal${s.fsAbandon?' ; une tentative de coucher abandonnée compte aussi':''}${s.fsTransfer?' ; chaque transfert raté compte toujours comme faux départ, qu’il termine le sommeil ou que bébé se rendorme aussitôt (le soir, ou en sieste : « faux départ en sieste »)':''}.`,`- Bloc nocturne principal : premier bloc de nuit d’au moins ${s.mainMin} min.`,`- Temps d’éveil : de la fin du sommeil précédent à l’endormissement.`,`- Faux départ du coucher : sommeil de moins de ${s.fsMax} min suivi d’un vrai réveil, avant le bloc principal. Compté à part des transferts ratés (bébé reste endormie ou se rendort aussitôt), des tentatives de coucher abandonnées et des réveils nocturnes prolongés (éveil d’au moins ${s.wakeLong} min).`,`- Transfert raté : rendormie aussitôt, réveil immédiat ou réveil différé. Un transfert sans résultat noté n’est jamais compté comme un échec ; « (déduit) » = résultat déduit des événements suivants.`,`- Mobilisation parentale (estimée) : du réveil de bébé (ou du début du coucher) jusqu’au transfert durable, ou à l’heure « parent libéré » si elle est notée ; les micro-réveils avec intervention s’y ajoutent. Une période sans intervention n’est pas forcément du sommeil pour le parent.`,`- 1er bloc durable dans son lit : premier sommeil d’au moins ${s.mainMin} min en cododo ou lit bébé, sans intervention.`,`- Journée complète : siestes et nuit renseignées, heures d’endormissement et de réveil connues. Les journées incomplètes ${s.inclPartial?'sont incluses':'sont exclues'} des moyennes ; la journée en cours est toujours exclue. Une absence de donnée n’est pas un zéro.`,`- Micro-sieste : sommeil de moins de 10 min, compté dans le sommeil (y compris lors d’une tentative abandonnée). Les chevauchements ne sont jamais comptés deux fois.`,`- Légende : « ≈ » heure estimée · « (déduit) » valeur déduite · sans mention : heure saisie. Les heures inconnues ne sont jamais inventées et les durées correspondantes sont exclues des totaux.`,'');
+ if(cur){L.push('## Protocole en cours',`${cur.name}${cur.start?' (du '+dayLong(cur.start)+(cur.end?' au '+dayLong(cur.end):'')+')':''}`);
+  for(const [k,l] of [['objectives','Objectifs'],['instructions','Consignes'],['indicators','Indicateurs prioritaires'],['experiments','Expérimentations en cours'],['observations','Observations'],['results','Bilan de la phase']])if(cur[k])L.push(`${l} :`,cur[k]);
   const lg=pr.phases.flatMap(p=>(p.log||[]).map(x=>({...x,ph:p.name}))).filter(x=>dkey(x.at)>=addDays(keys[0],-14)).sort((a,b)=>a.at-b.at);
   if(lg.length){L.push('Ajustements récents :');lg.forEach(x=>L.push(`- ${new Date(x.at).toLocaleDateString('fr-FR')} (${x.ph.split(' — ')[0]}) : ${x.text}`))}
   L.push('');}
  if(keys.length>1){L.push('## Synthèse de la période'+(ps.excludedToday?' (hors journée en cours)':''),
-  `- Journées renseignées : ${ps.nDays}`,`- Sommeil diurne moyen : ${fmtD(ps.day)} (${r1(ps.naps)} siestes/jour)`,`- Sommeil nocturne moyen : ${fmtD(ps.night)}`,`- Total moyen sur 24 h : ${fmtD(ps.tot)}`,`- Temps d’éveil moyen avant endormissement : ${fmtD(ps.ww)}`,`- Durée moyenne d’endormissement : ${fmtD(ps.endo)}`,`- Difficulté moyenne : ${ps.diff!=null?r1(ps.diff)+'/5':'—'}`,`- Bloc principal moyen : ${fmtD(ps.main)}`,`- Faux départs : ${r1(ps.fs)} par soir`,`- Éveils nocturnes : ${r1(ps.wakes)} par nuit (durée moyenne ${fmtD(ps.wakeDur)})`,`- Transferts réussis : ${ps.tr[0]}/${ps.tr[1]}`,`- ${FW(2)} : ${r1(ps.feedsD)} de jour, ${r1(ps.feedsN)} de nuit en moyenne`,'');}
+  `- Journées renseignées : ${ps.nDays}`,`- Sommeil diurne moyen : ${fmtD(ps.day)} (${r1(ps.naps)} siestes/jour)`,`- Sommeil nocturne moyen : ${fmtD(ps.night)}`,`- Total moyen sur 24 h : ${fmtD(ps.tot)}`,`- Temps d’éveil moyen avant endormissement : ${fmtD(ps.ww)}`,`- Durée moyenne d’endormissement : ${fmtD(ps.endo)}`,`- Difficulté moyenne : ${ps.diff!=null?r1(ps.diff)+'/5':'—'}`,`- Bloc principal moyen : ${fmtD(ps.main)}`,`- Faux départs du coucher : ${r1(ps.fsBed)} par soir · tentatives abandonnées : ${ps.abandBed} sur la période`,`- Transferts ratés au coucher et la nuit : ${r1(ps.trFailN)} par nuit`,`- Éveils nocturnes : ${r1(ps.wakes)} par nuit (durée moyenne ${fmtD(ps.wakeDur)}) · réveils prolongés : ${r1(ps.longWakes)} par nuit`,`- Ancien indicateur global « faux départs » : ${r1(ps.fs)} par soir`,`- ${FW(2)} : ${r1(ps.feedsD)} de jour, ${r1(ps.feedsN)} de nuit en moyenne`,
+  `- Journées utilisées : ${ps.nD} pour le jour, ${ps.nN} pour la nuit${ps.nInc?' · '+ps.nInc+' journée(s) incomplète(s)'+(s.inclPartial?' incluses':' exclues'):''}`,'',
+  '### Mobilisation parentale (estimée)',`- Par nuit : ${fmtD(ps.mobTot)} · au coucher : ${fmtD(ps.mobBed)} · par réveil nocturne : ${fmtD(ps.mobWake)} (${ps.mobWakeN} réveils)`,`- Plus longue période sans intervention : ${fmtD(ps.mobFree)} par nuit en moyenne`,'',
+  '### Blocs nocturnes',`- 1er bloc durable après transfert : ${fmtD(ps.durAfterTr)} (${ps.durAfterTrN} nuit(s) sur ${ps.nN})`,`- 1er bloc durable dans son lit : ${fmtD(ps.ownBed)} (${ps.ownBedN} nuit(s) sur ${ps.nN})`,`- Plus long sommeil sans intervention : ${fmtD(ps.solo)}`,'',
+  '### Lieux de sommeil (moyenne par jour)',...ps.Pl.rows.map(([l,v,n,a])=>`- ${l} : ${fmtD(v)} (${n} périodes, ${fmtD(a)} en moyenne)`),'',
+  '### Transferts',`- ${ps.T.n} transferts : ${ps.T.ok} réussis, ${ps.T.fail} ratés (rendormie aussitôt ${ps.T.back}, réveil immédiat ${ps.T.imm}, différé ${ps.T.diff}), ${ps.T.unk} de résultat inconnu, ${ps.T.ded} résultat(s) déduit(s)`,`- Taux de réussite : ${ps.T.rate!=null?Math.round(ps.T.rate*100)+' %':'—'} (sur ${ps.T.nKnown} de résultat connu) · sommeil après un transfert réussi : ${fmtD(ps.T.afterOk)} · tentatives avant un transfert durable : ${r1(ps.T.tries)}`,...ps.T.byDest.map(([l,r])=>`- Vers ${l.toLowerCase()} : ${r.p!=null?Math.round(r.p*100)+' %':'—'} (n=${r.n})`),...ps.T.byDelay.filter(x=>x[1].n).map(([l,r])=>`- Délai ${l} : ${Math.round(r.p*100)} % (n=${r.n})`),'',
+  '### Endormissements',...ps.En.map(([l,v,n])=>`- ${l} : ${fmtD(v)} (n=${n})`),...ps.Me.map(r=>`- Méthode finale ${r.l.toLowerCase()} : n=${r.n}, endormissement ${fmtD(r.endo)} en moyenne / ${fmtD(r.endoMed)} médiane, difficulté ${r.diff!=null?r1(r.diff):'—'}, abandons ${r.ab}, sommeil obtenu ${fmtD(r.sleep)}, micro-réveils ${r.micro}, prolongées ${r.ext}`),'',
+  '### Siestes',...ps.Np.buckets.map(([l,n])=>`- ${l} : ${n}`),...ps.Np.kinds.map(([l,n])=>`- ${l} : ${n}`),`- Tentatives sans endormissement : ${ps.Np.att}`,'',
+  '### Micro-réveils',`- ${ps.Mi.n} au total · ${ps.Mi.le5} dans les 5 premières minutes, ${ps.Mi.le10} dans les 10 premières, ${ps.Mi.later} plus tardifs`,`- Suivis d’un réveil complet : ${ps.Mi.wakeP!=null?Math.round(ps.Mi.wakeP*100)+' %':'—'} (n=${ps.Mi.outN}) · retour au calme sans intervention : ${ps.Mi.calmP!=null?Math.round(ps.Mi.calmP*100)+' %':'—'} (n=${ps.Mi.interN})`,...ps.Mi.beh.map(([l,n])=>`- Avant un réveil complet : ${l.toLowerCase()} (${n})`),'');
+  const mis=ps.ds.filter(d=>(d.hasDay||d.hasNight)&&d.miss.length).map(d=>`- ${dayLong(d.J)} : ${d.miss.join(' ; ')}`),inc=keys.flatMap(k=>itemsOf(k).map(e=>[e,anomalies(e)]).filter(x=>x[1].length).map(([e,a])=>`- ${dayLong(evKey(e).k)} ${fmtT(tOf(e))} : ${a.join(' ; ')}`));
+  if(mis.length)L.push('### Données manquantes',...mis,'');
+  if(inc.length)L.push('### Incohérences à vérifier (non corrigées automatiquement)',...inc,'');}
  L.push('## Détail par jour');
  for(const k of keys){
   const ds=dayStats(k),it=itemsOf(k).slice().reverse(),c=ds.ctx;
@@ -1443,14 +1705,18 @@ function textExport(keys){
   L.push('',`### ${dayLong(k)}${k===today()?' (en cours)':''}`);
   const cx=[(c.tags||[]).map(t=>lab('ctxTags',t)).join(', '),c.mood?'humeur : '+lab('mood',c.mood).toLowerCase():'',c.momFatigue?'fatigue du parent '+c.momFatigue+'/5':'',c.notes?'« '+c.notes+' »':''].filter(Boolean);
   if(cx.length)L.push('Contexte : '+cx.join(' ; '));
-  L.push(`Résumé : ${ds.napN} sieste(s), ${fmtD(ds.napTotal)} de jour${ds.napUnknown?' (+'+ds.napUnknown+' de durée inconnue)':''} · nuit ${ds.hasNight?fmtD(ds.nightTotal):'non renseignée'} · ${ds.wakes.length} éveil(s) nocturne(s) · ${ds.fsCount} faux départ(s)${ds.fsTr?' dont '+ds.fsTr+' par transfert raté':''}${ds.napFs?' · '+ds.napFs+' faux départ(s) en sieste':''} · bloc principal ${fmtD(ds.mainDur)} · ${FW(2).toLowerCase()} ${ds.feedsDay} jour / ${ds.feedsNight} nuit${ds.feedMl?' ('+ds.feedMl+' ml en biberon)':''}${ds.diffs.length?' · difficulté moy. '+r1(avg(ds.diffs))+'/5':''}`);
+  L.push(`Journée ${ds.complete?'complète':'incomplète'+(ds.miss.length?' ('+ds.miss.join(' ; ')+')':'')}`);
+  L.push(`Résumé : ${ds.napN} sieste(s), ${fmtD(ds.napTotal)} de jour${ds.napUnknown?' (+'+ds.napUnknown+' de durée inconnue)':''} · nuit ${ds.hasNight?fmtD(ds.nightTotal):'non renseignée'} · ${ds.wakes.length} éveil(s) nocturne(s)${ds.longWakes?' dont '+ds.longWakes+' prolongé(s)':''} · ${ds.fsBed} faux départ(s) du coucher · ${ds.trFailN} transfert(s) raté(s) (sieste ${ds.trFailBy.sieste}, coucher ${ds.trFailBy.coucher}, nuit ${ds.trFailBy.nuit})${ds.abandBed?' · '+ds.abandBed+' tentative(s) abandonnée(s)':''} · ancien indicateur ${ds.fsCount} · bloc principal ${fmtD(ds.mainDur)} · ${FW(2).toLowerCase()} ${ds.feedsDay} jour / ${ds.feedsNight} nuit${ds.feedMl?' ('+ds.feedMl+' ml en biberon)':''}${ds.diffs.length?' · difficulté moy. '+r1(avg(ds.diffs))+'/5':''}`);
+  if(ds.mob)L.push(`Mobilisation parentale${ds.mob.est?' (estimée)':''} : coucher ${fmtD(ds.mob.bed)} · réveils nocturnes ${fmtD(ds.mob.wakeTot)}${ds.mob.wakes.length?' ('+ds.mob.wakes.map(w=>fmtT(w.s)+' → '+fmtT(w.en)+' : '+fmtD(w.dur)).join(', ')+')':''} · total ${fmtD(ds.mob.total)}${ds.mob.free?' · plus longue période sans intervention '+fmtD(ds.mob.free.dur)+' ('+fmtT(ds.mob.free.from)+' → '+fmtT(ds.mob.free.to)+')':''}`);
+  const pl=Object.entries(ds.places);if(pl.length)L.push('Lieux de sommeil : '+pl.map(([k,v])=>PCAT_L[k].toLowerCase()+' '+fmtD(v)).join(', '));
+  if(ds.durAfterTr||ds.ownBed||ds.soloBest)L.push([ds.durAfterTr?'1er bloc durable après transfert '+fmtD(ds.durAfterTr.dur)+' (dès '+fmtT(ds.durAfterTr.at)+')':'',ds.ownBed?'1er bloc durable dans son lit '+fmtD(ds.ownBed.b-ds.ownBed.a)+' (dès '+fmtT(ds.ownBed.a)+')':'',ds.soloBest?'plus long sommeil sans intervention '+fmtD(ds.soloBest.dur)+(ds.soloBest.place?' ('+lab('place',ds.soloBest.place).toLowerCase()+')':''):''].filter(Boolean).join(' · '));
   if(ds.hasNight)L.push(`Nuit : début du coucher ${fmtT(ds.bedStart)} · endormie ${fmtT(ds.firstAsleep)} · 1er sommeil au lit ${fmtT(ds.firstBed)} · bloc principal dès ${fmtT(ds.mainStart)} · fin de nuit ${fmtT(ds.nightEnd)}`);
   L.push('Chronologie :');
   for(const e of it){
    if(e.type==='feed'){L.push(`- ${fmtT(e.t)} ${feedName(e)}${evKey(e).n?' (nuit)':''} : ${[...feedBits(e),lab('feedCtx',e.ctx).toLowerCase()].filter(Boolean).join(', ')}${e.notes?' — '+e.notes:''}`);continue}
    if(e.type==='tired'){L.push(`- ${fmtT(e.t)} Signes de fatigue${e.signs&&e.signs.length?' : '+labs('signs',e.signs).toLowerCase():''}${e.notes?' — '+e.notes:''}`);continue}
    if(e.type==='ritual'){L.push(`- ${fmtT(e.t)} Rituel : ${labs('ritual',e.kinds).toLowerCase()||'non précisé'}${e.person!=null?' (avec '+lab('person',e.person)+')':''}${e.notes?' — '+e.notes:''}`);continue}
-   if(e.type==='micro'){L.push(`- ${fmtT(e.t)} ${lab('micro',e.kind)}${e.inter===1?', intervention':e.inter===0?', sans intervention':''}${e.endAt?', calme à '+fmtT(e.endAt):''}${e.notes?' — '+e.notes:''}`);continue}
+   if(e.type==='micro'){const an=anomalies(e);L.push(`- ${fmtT(e.t)} ${lab('micro',e.kind)} : ${microTxt(e)||'sans détail'}${an.length?' [À VÉRIFIER : '+an.join(' ; ')+']':''}`);continue}
    const cc=epCalc(e),d=[];
    if(e.tiredAt!=null)d.push(`fatigue ${e.tiredAtEst?'≈':''}${fmtT(e.tiredAt)}${e.signs&&e.signs.length?' ('+labs('signs',e.signs).toLowerCase()+')':''}`);
    if(e.calmAt!=null)d.push(`transition calme ${fmtT(e.calmAt)}${e.reaction?' ('+lab('reaction',e.reaction).toLowerCase()+')':''}`);
@@ -1464,23 +1730,51 @@ function textExport(keys){
    if(e.diff)d.push(`difficulté ${e.diff}/5`);
    if(e.place)d.push('lieu : '+lab('place',e.place).toLowerCase());
    if(e.suite)d.unshift('reprise après un transfert raté (même sieste)');
-   (e.transfers||[]).forEach((t,i)=>d.push(`transfert ${i+1} à ${fmtT(t.t)}${t.res==='back'?' : TRANSFERT RATÉ, rendormie aussitôt'+(t.how?' ('+lab('resume',t.how).toLowerCase()+')':'')+', sommeil poursuivi, compté comme faux départ':t.res?' : '+lab('tres',t.res).toLowerCase():''}${t.res==='imm'||t.res==='diff'?' (TRANSFERT RATÉ)':''}${t.wakeAt?' (réveil '+fmtT(t.wakeAt)+')':''}${t.inter===1?', intervention nécessaire':''}`));
+   trList(e).forEach(x=>d.push(trTxt(x).replace(/^transfert/,'transfert '+(x.i+1)+' à').replace(' à '+fmtT(x.t.t)+' à',' à')+(x.delay!=null?' ['+fmtD(x.delay)+' après l’endormissement]':'')+(x.t.inter===1?', intervention nécessaire':'')+(x.fail?' (TRANSFERT RATÉ'+(x.r==='back'?', sommeil poursuivi':'')+')':'')));
+   if(e.napEnd)d.push('fin de sieste : '+lab('napEnd',e.napEnd).toLowerCase());
+   if(e.mobEnd!=null)d.push('parent libéré à '+fmtT(e.mobEnd));
+   if(e.relayBy!=null)d.push('relais par '+lab('person',e.relayBy)+(e.relayAt!=null?' à '+fmtT(e.relayAt):''));
    if(e.wakeAt!=null)d.push(`réveil ${e.wakeAtEst?'≈':''}${fmtT(e.wakeAt)}${e.wakeType?' '+lab('wakeType',e.wakeType).toLowerCase():''}`);
    else if(isOpen(e))d.push('toujours endormie au moment de l’export');else if(e.outcome!=='abandon')d.push('heure de réveil non renseignée');
    const wb=[labs('nightBehav',e.nightBehav),lab('eyes',e.eyes),labs('wakeMood',e.wakeMood)].filter(Boolean).join(', ');if(wb)d.push('au réveil : '+wb.toLowerCase());
    if(e.interAt!=null)d.push('intervention '+fmtT(e.interAt));
    if(e.wakeCause)d.push('cause probable : '+lab('wakeCause',e.wakeCause).toLowerCase());
    if(e.extended===1)d.push('sieste prolongée avec accompagnement');
-   const calc=[cc.dur!=null?'durée '+fmtD(cc.dur):'',cc.ww!=null&&e.kind!=='rendo'?'éveil avant '+fmtD(cc.ww):'',cc.ww!=null&&e.kind==='rendo'?'éveillée '+fmtD(cc.ww)+' avant ce rendormissement':'',cc.tiredToAcc!=null?'premiers signes de fatigue→accompagnement '+fmtD(cc.tiredToAcc):'',cc.endo!=null?'endormissement '+fmtD(cc.endo):'',cc.toTr!=null?'endormie→transfert '+fmtD(cc.toTr):'',cc.afterTr!=null?'sommeil après transfert '+fmtD(cc.afterTr):''].filter(Boolean);
+   const calc=[cc.dur!=null?'durée '+fmtD(cc.dur):'',cc.ww!=null&&e.kind!=='rendo'?'éveil avant '+fmtD(cc.ww):'',cc.ww!=null&&e.kind==='rendo'?'éveillée '+fmtD(cc.ww)+' avant ce rendormissement':'',cc.tiredToAcc!=null?'premiers signes de fatigue→accompagnement '+fmtD(cc.tiredToAcc):'',cc.endo!=null?'endormissement '+fmtD(cc.endo):'',cc.calm!=null?'transition calme '+fmtD(cc.calm):'',cc.toTr!=null?'endormie→transfert '+fmtD(cc.toTr):'',cc.asleepToDurable!=null?'endormie→transfert durable '+fmtD(cc.asleepToDurable):'',cc.toDurable!=null?'début du coucher→transfert durable '+fmtD(cc.toDurable):'',cc.afterTr!=null?'sommeil après transfert '+fmtD(cc.afterTr):'',cc.q&&cc.q!=='exacte'?'durée '+cc.q:''].filter(Boolean);const an=anomalies(e);if(an.length)calc.push('À VÉRIFIER : '+an.join(' ; '));
    L.push(`- ${fmtT(st(e))} ${lab('sleepKind',e.kind)} : ${d.join(' · ')}${calc.length?' [calculs : '+calc.join(', ')+']':''}${e.notes?' — Notes : '+e.notes:''}`);
   }
  }
  return gx(L.join('\n'));
 }
-async function copyText(t){
- try{await navigator.clipboard.writeText(t);toast(CFG.ai?'Bilan copié : collez-le dans Claude ou ChatGPT':'Bilan copié');return}catch(e){}
+const nT=t=>t==null?'?':new Date(t).getHours()+'h'+pad(new Date(t).getMinutes());
+function notesExport(keys){ // format simple pour Notes (iPhone) : aucune statistique, aucune heure ni aucun lieu inventés
+ const L=[],sideN={G:'G',D:'D','2':'G+D'};
+ for(const k of keys){
+  const it=itemsOf(k).slice().reverse();if(!it.length)continue;
+  if(L.length)L.push('');
+  L.push(`- [ ] ${kdate(k).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} :`);
+  for(const e of it){
+   const est=f=>e[f+'Est']?'≈':'';
+   if(e.type==='feed'){const b=isBot(e)?[e.ml?e.ml+' ml':''].filter(Boolean):[sideN[e.side]||''].filter(Boolean);L.push(`- ${isBot(e)?'Biberon':e.kind==='mini'?'Mini-tétée':'Tétée'} : ${nT(e.t)}${b.length?' ('+b.join(', ')+')':''}`);continue}
+   if(e.type==='tired'){L.push(`- Signes de fatigue : ${nT(e.t)}`);continue}
+   if(e.type==='ritual'){L.push(`- ${(labs('ritual',e.kinds)||'Rituel').replace(/^./,c=>c.toUpperCase())} : ${nT(e.t)}`);continue}
+   if(e.type==='micro'){L.push(`- Micro-réveil : ${nT(e.t)}${e.endAt!=null?' - '+nT(e.endAt):''}`);continue}
+   if(e.type!=='sleep')continue;
+   const tl=trList(e),pl=e.place?lab('place',e.place).toLowerCase():'',chg=[];
+   for(const x of tl){if(x.fail)chg.push(`transfert raté ${nT(x.t.t)}`);else if(x.dest)chg.push(`puis ${lab('dest',x.dest).toLowerCase()} (${nT(x.t.t)})`);else chg.push(`transfert ${nT(x.t.t)}`)}
+   const name=(e.outcome==='abandon'&&!counted(e)?'Tentative de dodo':'Dodo')+(pl?' '+pl:'')+(chg.length?' '+chg.join(', '):'')+(e.outcome==='abandon'?(counted(e)?' (tentative abandonnée)':' (abandonnée)'):'');
+   const a=e.asleepAt!=null?est('asleepAt')+nT(e.asleepAt):e.outcome==='abandon'&&!counted(e)?nT(e.accompAt??e.calmAt??e.tiredAt):'?';
+   const b=e.wakeAt!=null?est('wakeAt')+nT(e.wakeAt):isOpen(e)?'en cours':'?';
+   L.push(e.outcome==='abandon'&&!counted(e)?`- ${name} : ${a}`:`- ${name} : ${a} - ${b}`);
+  }
+ }
+ return gx(L.join('\n'));
+}
+async function copyText(t,msg){
+ const okMsg=msg||(CFG.ai?'Bilan copié : collez-le dans Claude ou ChatGPT':'Bilan copié');
+ try{await navigator.clipboard.writeText(t);toast(okMsg);return}catch(e){}
  const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();
- if(ok){toast(CFG.ai?'Bilan copié : collez-le dans Claude ou ChatGPT':'Bilan copié');return}
+ if(ok){toast(okMsg);return}
  showDialog(`<p>La copie automatique est bloquée ici. Sélectionnez le texte ci-dessous et copiez-le.</p><pre class="exp">${esc(t)}</pre><button class="btn wide pri" data-a="dlgok">Fermer</button>`);
 }
 async function download(name,content,type){
@@ -1606,8 +1900,10 @@ document.addEventListener('click',ev=>{
   case 'hsel':{if(tab==='hist'&&!histSel)histY=scrollY;const dir=histSel?(d.j>histSel?1:-1):0;tab='hist';histSel=d.j;render();anim(dir>0?'sl':dir<0?'sr':'enter');if(!dir)scrollTo(0,0);return}
   case 'hback':histSel=null;render();anim('enter');scrollTo(0,histY);return;
   case 'hgo':{const n=addDays(histSel,Number(d.d));if(n>today())return;histSel=n;render();anim(Number(d.d)>0?'sl':'sr');return}
+  case 'scsel':P.sc=d.v;render();return;
   case 'pmode':P.mode=d.v==='custom'?'custom':Number(d.v);if(P.mode==='custom'&&!P.from){P.to=today();P.from=addDays(P.to,-6)}render();return;
   case 'copygpt':copyText(textExport(rangeKeys()));return;
+  case 'copynotes':copyText(notesExport(d.j?[d.j]:rangeKeys()),'Copié : collez-le dans Notes');return;
   case 'dl':{const ks=rangeKeys(),nm=`sommeil-${ks[0]}_${ks.at(-1)}`;
    if(d.v==='txt')download(nm+'.txt',textExport(ks),'text/plain;charset=utf-8');
    if(d.v==='json')download(nm+'.json',jsonExport(ks),'application/json');
@@ -1622,6 +1918,7 @@ document.addEventListener('click',ev=>{
   case 'sykeep':closeDialog();SY.dirty=true;sySave();syPush(true).then(()=>{render();toast(SY.err||'Sauvegarde automatique activée')});return;
   case 'wipe':ask('Effacer définitivement toutes les données de cet appareil ? Faites d’abord une sauvegarde.','Tout effacer',()=>ask('Confirmez : tout effacer ?','Oui, effacer',()=>{const was=syOn();SY={repo:SY.repo};sySave();S=migrate(null);MDB.clear().catch(()=>{});save();render();toast(was?'Données effacées · sauvegarde automatique désactivée (la copie GitHub est conservée)':'Données effacées')}));return;
   case 'phcur':{const p=getObj('ph',d.id);const prev=S.protocol.phases.find(x=>x.id===S.protocol.current);S.protocol.current=p.id;if(!p.start)p.start=dkey(Date.now());(p.log=p.log||[]).push({at:Date.now(),text:'Début de la phase'+(prev?' (après « '+prev.name+' »)':'')});save();render();return}
+  case 'phadd':{const id=uid();S.protocol.phases.push({id,name:'Nouvelle phase',start:'',end:'',objectives:'',instructions:'',indicators:'',experiments:'',observations:'',results:'',log:[]});save();render();toast('Phase ajoutée : renseignez son nom et ses dates');return}
   case 'phlog':{const t=$('#log-'+d.id).value.trim();if(!t)return;const p=getObj('ph',d.id);(p.log=p.log||[]).push({at:Date.now(),text:t});save();render();toast('Ajustement noté');return}
  }
 });
